@@ -3,7 +3,7 @@ import { LoginPage } from '../features/auth';
 import { ActivityPage } from '../features/activity/ActivityPage';
 import { ChecklistPage } from '../features/checklist';
 import { DocumentsPage } from '../features/documents';
-import { AcceptInvitePage, ConsentPage, FamilyAccessPage, GuardianHomePage } from '../features/family';
+import { ConsentPage, FamilyAccessPage, GuardianHomePage, OpenLinkPage, RequireFamilySession } from '../features/family';
 import { HelpPage } from '../features/help';
 import { MessagesPage } from '../features/messages';
 import { NotificationsPage } from '../features/notifications';
@@ -18,7 +18,7 @@ import { ComparePage, MyOffersPage, OfferDetailPage } from '../features/offers';
 import { ProfilePage } from '../features/profile';
 import { PrioritiesPage, WelcomeLayout, WelcomePage, WelcomeProfilePage } from '../features/welcome';
 import { AuthLayout, PortalLayout, SimpleLayout } from '../layout';
-import { PublicOnly, RequireGuardian, RequireLinkedForDone, RequireLinkedStudent, RequireUnlinkedStudent } from './guards';
+import { PublicOnly, RequireLinkedForDone, RequireLinkedStudent, RequireUnlinkedStudent } from './guards';
 import { NotFoundPage } from './NotFoundPage';
 import { RouteError } from './RouteError';
 
@@ -82,8 +82,11 @@ export const router = createBrowserRouter([
   {
     path: '/family', errorElement: <RouteError />,
     children: [
-      { element: <RequireGuardian />, children: [{ element: <SimpleLayout width="wide" />, children: [{ index: true, element: <GuardianHomePage /> }, { path: 'consent/:claimNumber', element: <ConsentPage /> }] }] },
-      { element: <SimpleLayout width="wide" />, children: [{ path: 'invite/:token', element: <AcceptInvitePage /> }] },
+      // A parent or guardian has no account: the secure link starts a short session (a cookie), and these pages need it.
+      { element: <SimpleLayout width="wide" />, children: [
+        { path: 'open/:token', element: <OpenLinkPage /> },
+        { element: <RequireFamilySession />, children: [{ index: true, element: <GuardianHomePage /> }, { path: 'consent/:claimNumber', element: <ConsentPage /> }] },
+      ] },
     ],
   },
   { path: '/preview', element: <PreviewEntryPage />, errorElement: <RouteError /> },

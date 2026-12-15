@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavCountsQuery } from '../api';
 import { landingPathFor, useAuth } from '../app/hooks';
 import { AvatarMenu } from './AvatarMenu';
-import { DevPanelSlot } from './DevPanelSlot';
 import { AccessibilityMenu, LanguageMenu } from './menus';
 
 interface Props { student: boolean; onToggleNav?: () => void; navOpen?: boolean; guestActions?: boolean }
@@ -24,7 +23,6 @@ export function TopBar({ student, onToggleNav, navOpen, guestActions }: Props) {
       <Link to="/" className="mmf-lockup-link" aria-label={t('nav.home', 'MyMassFuture home')}><BrandLockup agency={t('brand.agency', 'Department of Higher Education')} size={38} /></Link>
       <span className="mmf-spacer" />
       <div className="d-flex align-items-center gap-1">
-        <DevPanelSlot />
         <LanguageMenu />
         <AccessibilityMenu />
         {guestActions && !user && (

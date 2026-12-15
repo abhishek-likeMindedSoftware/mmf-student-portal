@@ -3,7 +3,7 @@ import { baseApi } from './baseApi';
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: b => ({
-    guardianSignIn: b.mutation<LoginResponse, string>({ query: inviteToken => ({ url: '/auth/family/mymassgov', method: 'POST', body: { inviteToken } }) }),
+    login: b.mutation<LoginResponse, { userNameOrEmail: string; password: string }>({ query: body => ({ url: '/auth/portal/login', method: 'POST', body }) }),
     logout: b.mutation<object, void>({ query: () => ({ url: '/auth/logout', method: 'POST' }) }),
     me: b.query<MeDto, void>({ query: () => ({ url: '/auth/me' }), providesTags: ['Me'] }),
     demoPersonas: b.query<DemoPersonaDto[], void>({ query: () => ({ url: '/auth/demo/personas' }) }),
@@ -12,6 +12,5 @@ export const authApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useGuardianSignInMutation,
-  useLogoutMutation, useMeQuery, useDemoPersonasQuery, useDemoLoginMutation,
+  useLoginMutation, useLogoutMutation, useMeQuery, useDemoPersonasQuery, useDemoLoginMutation,
 } = authApi;

@@ -11,7 +11,16 @@ export default defineConfig({
       { find: /^@shared\//, replacement: fileURLToPath(new URL('./src/shared/', import.meta.url)) },
     ],
   },
-  server: { port: 5173, strictPort: true },
+  // /api goes to the real backend.
+  server: {
+    port: 5173,
+    strictPort: true,
+    proxy: {
+      '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:5101', changeOrigin: true, secure: false },
+      // The live message channel (SignalR) runs over a WebSocket.
+      '/hubs': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:5101', changeOrigin: true, secure: false, ws: true },
+    },
+  },
   build: { sourcemap: true },
-  test: { environment: 'jsdom', globals: true, setupFiles: ['./src/test/setup.ts'], css: false, env: { VITE_MOCK_LATENCY_MS: '0' } },
+  test: { environment: 'jsdom', globals: true, setupFiles: ['./src/test/setup.ts'], css: false },
 });

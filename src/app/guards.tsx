@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { isLinked, landingPathFor, useAuth } from './hooks';
+import { useLiveMessages } from './useLiveMessages';
 
 /** Route guards (plan 7.2). Each one renders its children (`<Outlet />`) or redirects; none of them fetch. */
 
@@ -42,6 +43,7 @@ export function RequireLinkedForDone() {
 /** The portal itself: a student whose record is linked. */
 export function RequireLinkedStudent() {
   const { redirect, user } = useSignedIn('Student');
+  useLiveMessages(!redirect && isLinked(user));
   if (redirect) return redirect;
   if (!isLinked(user)) return <Navigate to={landingPathFor(user!)} replace />;
   return <Outlet />;

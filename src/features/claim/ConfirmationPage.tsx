@@ -13,7 +13,7 @@ function EmailModal({ claimNumber, open, onClose }: { claimNumber: string; open:
   return (
     <ConfirmModal title={q.data?.subject ?? t('claim.email', 'Your confirmation email')} open={open} onConfirm={onClose} onCancel={onClose} confirmLabel={t('common.close', 'Close')} size="lg">
       {/* The email is rendered in a sandboxed frame so its markup can never touch the page. */}
-      {q.data && <iframe title={t('claim.emailFrame', 'Email we sent you')} sandbox="" srcDoc={q.data.html} className="w-100 border rounded" style={{ height: 420 }} />}
+      {q.data && <iframe title={t('claim.emailFrame', 'Your confirmation email')} sandbox="" srcDoc={q.data.html} className="w-100 border rounded" style={{ height: 420 }} />}
     </ConfirmModal>
   );
 }
@@ -52,7 +52,7 @@ export function ConfirmationPage() {
                   <dt className="small text-secondary fw-normal">{t('claim.submittedAt', 'Submitted')}</dt><dd><DateText value={c.claim.submittedAt} /></dd>
                 </dl>
                 <div className="d-grid gap-2">
-                  <button type="button" className="btn btn-outline-primary" onClick={() => setShowEmail(true)} disabled={!c.emailSentAt}><i className="bi bi-envelope me-2" aria-hidden="true" />{t('claim.viewEmail', 'View the email we sent')}</button>
+                  <button type="button" className="btn btn-outline-primary" onClick={() => setShowEmail(true)}><i className="bi bi-envelope me-2" aria-hidden="true" />{t('claim.viewEmail', 'Read your confirmation email')}</button>
                   <button type="button" className="btn btn-outline-primary" onClick={() => void download()}><i className="bi bi-download me-2" aria-hidden="true" />{t('claim.receipt', 'Download receipt (PDF)')}</button>
                   {downloadError && <div className="text-danger small" role="alert">{t('errors.SERVER_ERROR', 'Something went wrong. Please try again.')}</div>}
                   <Link to="/portal/activity" className="btn btn-link">{t('claim.change', 'Change or withdraw my claim')}</Link>

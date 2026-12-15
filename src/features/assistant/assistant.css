@@ -185,3 +185,18 @@ html.hc .mmf-ai-card, html.hc .mmf-ai-pick, html.hc .mmf-ai-chip { border: 2px s
 .mmf-ai-mark .st { transform-box: fill-box; transform-origin: center; animation: mmf-ai-star 4.2s ease-in-out infinite; }
 .mmf-ai-mark .s2 { animation-delay: 1.4s; } .mmf-ai-mark .s3 { animation-delay: 2.8s; }
 @keyframes mmf-ai-star { 0%, 100% { opacity: 0.4; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1); } }
+
+/* ---- Stay out of the way ----
+   The launcher is a small round button that opens into its label only on hover or keyboard focus, and the page keeps clear room under its
+   content so the last buttons and fields can always be scrolled above it. */
+.mmf-ai-launch { width: 50px; padding: 0; justify-content: center; gap: 0; transition: width 0.25s ease, padding 0.25s ease, transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+.mmf-ai-launch .lbl { max-width: 0; opacity: 0; white-space: nowrap; transition: max-width 0.25s ease, opacity 0.2s ease, margin 0.25s ease; }
+.mmf-ai-launch:hover, .mmf-ai-launch:focus-visible { width: auto; padding: 0 18px 0 14px; gap: 10px; }
+.mmf-ai-launch:hover .lbl, .mmf-ai-launch:focus-visible .lbl { max-width: 14rem; opacity: 1; }
+.mmf-main .mmf-page { padding-bottom: 104px; }
+@media (max-width: 767.98px) {
+  .mmf-ai-launch { width: 46px; padding: 0; }
+  .mmf-ai-launch:hover, .mmf-ai-launch:focus-visible { padding: 0 14px 0 12px; }
+  .mmf-main .mmf-page { padding-bottom: 150px; }
+}
+@media (prefers-reduced-motion: reduce) { .mmf-ai-launch, .mmf-ai-launch .lbl { transition: none; } }

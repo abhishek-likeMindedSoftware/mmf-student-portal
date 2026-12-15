@@ -8,7 +8,8 @@ export interface ApiClientOptions {
   onSessionExpired: () => void;
 }
 
-const AUTH_PATHS = ['/auth/family/mymassgov', '/auth/refresh', '/auth/logout', '/auth/demo'];
+// /family/* is the guardian's own short session (a cookie from the secure link): a 401 there means the link ended, never a portal sign-in to refresh.
+const AUTH_PATHS = ['/auth/family/mymassgov', '/auth/refresh', '/auth/logout', '/auth/demo', '/family/'];
 type Retriable = InternalAxiosRequestConfig & { _retried?: boolean };
 
 /**

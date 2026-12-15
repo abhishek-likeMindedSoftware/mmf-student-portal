@@ -129,14 +129,18 @@ export interface ClaimDto {
   contact: { email: string | null; mobilePhone: string | null; smsOptIn: boolean; communicationLanguage: Language | null };
   acknowledgments: TemplateItemDto[]; consents: TemplateItemDto[]; typedName: string | null;
   requiresGuardianConsent: boolean;
-  guardianConsent: { status: 'NotNeeded' | 'NeedGuardian' | 'Requested' | 'Given'; guardianName: string | null; givenAt: IsoDateTime | null };
+  guardianConsent: { status: 'NotNeeded' | 'NeedGuardian' | 'Requested' | 'Given' | 'NotAsked' | 'Declined'; guardianName: string | null; givenAt: IsoDateTime | null;
+    /** The guardian the student can ask (or asked) for this claim. */ guardianAccessId: string | null; requestedAt: IsoDateTime | null };
+  /** True when the college's own claim questions have something to show: the wizard then has a "Questions from {college}" step. */
+  hasCollegeQuestions: boolean; collegeShortName: string;
 }
 export interface SaveStep1Request { profileConfirmed: boolean; }
 export interface SaveStep2Request { programCode: string | null; undecided: boolean; }
 export interface SaveStep3Request { housingInterest: HousingInterest; accommodationFlag?: boolean; llcInterest?: boolean; }
 export interface SaveStep4Request { email: string; mobilePhone: string | null; smsOptIn: boolean; communicationLanguage: Language; }
 export interface SaveStep5Request { acceptedAcknowledgmentCodes: string[]; grantedConsentCodes: string[]; typedName: string; }
-export interface ClaimReviewDto { claim: ClaimDto; steps: { step: number; title: string; valid: boolean; message: string | null }[];
+export type ClaimStepKey = 'profile' | 'program' | 'housing' | 'contact' | 'college' | 'agreements';
+export interface ClaimReviewDto { claim: ClaimDto; steps: { step: number; key: ClaimStepKey; title: string; valid: boolean; message: string | null }[];
   blockers: { code: ErrorCode; message: string }[]; }
 export interface TrackerDto { deliveryStatus: DeliveryStatus | null;
   steps: { key: 'Submitted' | 'SentToCollege' | 'ReceivedByCollege'; label: string; state: 'done' | 'current' | 'upcoming'; at: IsoDateTime | null }[]; }
@@ -165,18 +169,33 @@ export interface NotificationPreferencesDto { items: { type: NotificationType; i
   reminderDays: number[]; smsAvailable: boolean; }
 
 // ---------- family access (student side) ----------
+/** `link` is only filled on the call that made or renewed the link (the invite or resend answer); the server keeps just a fingerprint of it. */
 export interface GuardianAccessDto { id: string; inviteEmail: string; guardianName: string | null; relationshipCode: string; status: GuardianAccessStatus;
-  canSeeOffers: boolean; canSeeClaimStatus: boolean; canGetReminders: boolean; invitedAt: IsoDateTime; expiresAt: IsoDateTime | null; }
-export interface InviteGuardianRequest { inviteEmail: string; relationshipCode: string; canSeeOffers: boolean; canSeeClaimStatus: boolean; canGetReminders: boolean; }
+  canSeeOffers: boolean; canSeeClaimStatus: boolean; canGetReminders: boolean; invitedAt: IsoDateTime | null; expiresAt: IsoDateTime | null; lastOpenedAt: IsoDateTime | null; link: string | null; }
+export interface InviteGuardianRequest { firstName: string; lastName: string; inviteEmail: string; relationshipCode: string; canSeeOffers: boolean; canSeeClaimStatus: boolean; canGetReminders: boolean; }
 export interface UpdateGuardianPermissionsRequest { canSeeOffers: boolean; canSeeClaimStatus: boolean; canGetReminders: boolean; }
+export type ConsentRequestStatus = 'Requested' | 'Granted' | 'Declined' | 'Expired' | 'Cancelled';
+export interface ConsentRequestDto { id: string; claimNumber: string; guardianAccessId: string; guardianName: string; status: ConsentRequestStatus;
+  requestedAt: IsoDateTime; expiresAt: IsoDateTime; respondedAt: IsoDateTime | null; link: string | null; }
 
-// ---------- family view (guardian side) ----------
-export interface InvitePreviewDto { studentFirstName: string; relationshipLabel: string; inviteEmailMasked: string; status: GuardianAccessStatus; expiresAt: IsoDateTime; }
+// ---------- family view (guardian side: a secure link, no account) ----------
+export interface FamilySessionDto { studentId: string; studentFirstName: string; guardianName: string; relationshipCode: string; consentClaimNumber: string | null; }
 export interface FamilyStudentDto { studentId: string; displayName: string; canSeeOffers: boolean; canSeeClaimStatus: boolean; canGetReminders: boolean; }
 export interface FamilyPlanDto { student: FamilyStudentDto; term: TermDto; daysLeft: number;
   offers: OfferCardDto[] | null;                   // null when canSeeOffers is false
   claim: ClaimSummaryDto | null; tracker: TrackerDto | null;  // null when canSeeClaimStatus is false
-  consentRequests: { claimNumber: string; institutionShortName: string; status: 'Requested' | 'Given' }[]; }
+  consentRequests: { claimNumber: string; institutionShortName: string; status: string }[]; }
 export interface ConsentDto { claimNumber: string; studentName: string; institutionName: string; programName: string | null; termName: string;
-  consent: { code: string; version: number; text: string }; status: 'Requested' | 'Given'; givenAt: IsoDateTime | null; }
-export interface GiveConsentRequest { code: string; version: number; agree: true; }
+  consent: { code: string; version: number; text: string }; status: string; givenAt: IsoDateTime | null; }
+export interface GiveConsentRequest { code: string; version: number; agree: true; typedName: string; }
+
+// ---------- the college's own claim questions (server-driven form) ----------
+export type FormFieldType = 'ShortText' | 'LongText' | 'Email' | 'Phone' | 'Number' | 'Decimal' | 'Currency' | 'Date' | 'Year' | 'YesNo' | 'Toggle'
+  | 'SingleChoice' | 'MultiChoice' | 'Ranking' | 'Acknowledgement' | 'Signature' | 'File' | 'Address' | 'Matrix' | 'Content' | 'Display' | 'Reference' | 'Calculation' | 'Hidden';
+export type FormValue = string | number | boolean | string[] | null;
+export interface FormQuestionDto { key: string; valueKey: string; label: string; helpText: string | null; placeholder: string | null; fieldType: FormFieldType;
+  choices: { code: string; label: string }[] | null; isRequired: boolean; /** Set when the answer is a fact from the school record (changed through contact, address or a correction, not this form). */ boundField?: string | null; value: FormValue | undefined; displayValue: string | null; config: { maxLength?: number | null } }
+export interface FormSectionDto { key: string; title: string; description: string | null; questions: FormQuestionDto[]; subSections: FormSectionDto[] }
+export interface ClaimFormDto { templateCode: string; templateVersion: number; title: string; readOnly: boolean; sections: FormSectionDto[] }
+export interface ClaimFormEvaluationDto { errors: { sectionKey: string; entryId: string | null; questionKey: string; codes: string[] }[]; calculated: Record<string, FormValue>;
+  hiddenSections: string[]; hiddenQuestions: string[]; requiredQuestions: string[] }

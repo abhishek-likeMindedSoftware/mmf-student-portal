@@ -138,9 +138,8 @@ export function LandingPage() {
               <div className="ico"><i className="bi bi-people-fill" aria-hidden="true" /></div>
               <div className="flex-grow-1">
                 <h2 id="fam-title">{t('landing.famTitle', 'Are you a parent or guardian?')}</h2>
-                <p>{t('landing.famText', 'Your student can invite you to follow their offers and give consent for their claim. Open the invitation link you received by email, or sign in to accept it.')}</p>
+                <p>{t('landing.famText', 'Your student can invite you to follow their offers and give consent for their claim. Your student sends you a secure link. Open it and you can follow their plan and give consent. You do not need an account.')}</p>
               </div>
-              <Link to="/login" className="btn btn-outline-primary">{t('landing.famCta', 'Sign in to accept')}</Link>
             </div>
           </div>
         </section>

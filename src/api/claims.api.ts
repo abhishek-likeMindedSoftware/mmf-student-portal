@@ -1,4 +1,4 @@
-import type { ChangeSelectionRequest, ClaimDto, ClaimEventDto, ClaimReviewDto, ConfirmationDto, EmailPreviewDto, Paged, TrackerDto, WithdrawRequest } from '@shared';
+import type { ChangeSelectionRequest, ClaimDto, ClaimFormDto, ClaimFormEvaluationDto, ClaimEventDto, ClaimReviewDto, ConfirmationDto, EmailPreviewDto, Paged, TrackerDto, WithdrawRequest } from '@shared';
 import { baseApi } from './baseApi';
 
 export type ActivityDto = Paged<ClaimEventDto> & { tracker: TrackerDto | null };
@@ -23,11 +23,19 @@ export const claimsApi = baseApi.injectEndpoints({
     changeSelection: b.mutation<ClaimDto, { claimNumber: string } & ChangeSelectionRequest>({
       query: ({ claimNumber, ...body }) => ({ url: `/portal/claims/${claimNumber}/change-selection`, method: 'POST', body }), invalidatesTags: [...DEPENDENTS],
     }),
+    claimForm: b.query<ClaimFormDto, string>({ query: n => ({ url: `/portal/claims/${n}/form` }), providesTags: ['Claim'] }),
+    // Asked while the student types: the server says what shows, what is required and what is wrong. Nothing is saved.
+    evaluateClaimForm: b.mutation<ClaimFormEvaluationDto, { claimNumber: string; values: Record<string, unknown> }>({
+      query: ({ claimNumber, values }) => ({ url: `/portal/claims/${claimNumber}/form/evaluate`, method: 'POST', body: { values } }),
+    }),
+    saveClaimForm: b.mutation<ClaimFormEvaluationDto, { claimNumber: string; values: Record<string, unknown> }>({
+      query: ({ claimNumber, values }) => ({ url: `/portal/claims/${claimNumber}/form`, method: 'PUT', body: { values } }), invalidatesTags: ['Claim', 'Home'],
+    }),
     activity: b.query<ActivityDto, { filter?: string; page?: number }>({ query: p => ({ url: '/portal/activity', params: p }), providesTags: ['Activity', 'Claim'] }),
   }),
 });
 
 export const {
   useCurrentClaimQuery, useStartClaimMutation, useSaveStepMutation, useReviewQuery, useSubmitClaimMutation, useDiscardClaimMutation, useConfirmationQuery,
-  useClaimEmailQuery, useWithdrawClaimMutation, useChangeSelectionMutation, useActivityQuery,
+  useClaimEmailQuery, useClaimFormQuery, useEvaluateClaimFormMutation, useSaveClaimFormMutation, useWithdrawClaimMutation, useChangeSelectionMutation, useActivityQuery,
 } = claimsApi;

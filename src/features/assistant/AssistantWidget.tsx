@@ -127,7 +127,7 @@ export function AssistantWidget() {
   return (
     <>
       {!open && (
-        <button ref={launcher} type="button" className="mmf-ai-launch" onClick={() => setOpen(true)} aria-haspopup="dialog">
+        <button ref={launcher} type="button" className="mmf-ai-launch" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={t('assistant.launch', 'Ask the assistant')} title={t('assistant.launch', 'Ask the assistant')}>
           <span className="pulse" aria-hidden="true" /><AiMark /><span className="lbl">{t('assistant.launch', 'Ask the assistant')}</span>
         </button>
       )}

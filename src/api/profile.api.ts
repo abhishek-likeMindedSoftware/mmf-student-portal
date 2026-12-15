@@ -1,4 +1,4 @@
-import type { AddressChangeRequest, CorrectionRequest, LookupsDto, PreferencesDto, ProfileDto, UpdateContactRequest } from '@shared';
+import type { AddressChangeRequest, ClaimFormEvaluationDto, ClaimFormDto, CorrectionRequest, LookupsDto, PreferencesDto, ProfileDto, UpdateContactRequest } from '@shared';
 import { baseApi } from './baseApi';
 
 export const profileApi = baseApi.injectEndpoints({
@@ -9,10 +9,18 @@ export const profileApi = baseApi.injectEndpoints({
     requestCorrection: b.mutation<ProfileDto, CorrectionRequest>({ query: body => ({ url: '/portal/profile/corrections', method: 'POST', body }), invalidatesTags: ['Profile'] }),
     preferences: b.query<PreferencesDto, void>({ query: () => ({ url: '/portal/preferences' }), providesTags: ['Preferences'] }),
     savePreferences: b.mutation<PreferencesDto, PreferencesDto>({ query: body => ({ url: '/portal/preferences', method: 'PUT', body }), invalidatesTags: ['Preferences', 'Profile', 'Offers'] }),
+    /** The Student Profile form DHE publishes in the console, with this student's answers. */
+    profileForm: b.query<ClaimFormDto, void>({ query: () => ({ url: '/portal/profile/form' }), providesTags: ['ProfileForm'] }),
+    evaluateProfileForm: b.mutation<ClaimFormEvaluationDto, { values: Record<string, unknown> }>({
+      query: ({ values }) => ({ url: '/portal/profile/form/evaluate', method: 'POST', body: { values } }),
+    }),
+    saveProfileForm: b.mutation<ClaimFormEvaluationDto, { values: Record<string, unknown> }>({
+      query: ({ values }) => ({ url: '/portal/profile/form', method: 'PUT', body: { values } }), invalidatesTags: ['ProfileForm', 'Profile', 'Activity'],
+    }),
     lookups: b.query<LookupsDto, void>({ query: () => ({ url: '/portal/lookups' }) }),
   }),
 });
 
 export const {
-  useProfileQuery, useUpdateContactMutation, useChangeAddressMutation, useRequestCorrectionMutation, usePreferencesQuery, useSavePreferencesMutation, useLookupsQuery,
+  useProfileQuery, useUpdateContactMutation, useChangeAddressMutation, useRequestCorrectionMutation, usePreferencesQuery, useSavePreferencesMutation, useLookupsQuery, useProfileFormQuery, useEvaluateProfileFormMutation, useSaveProfileFormMutation,
 } = profileApi;

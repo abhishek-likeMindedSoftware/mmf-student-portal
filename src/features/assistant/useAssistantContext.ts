@@ -21,7 +21,7 @@ export function useAssistantContext(enabled: boolean): AssistantContext | null {
 
   if (!home) return null;
   return {
-    name: home.displayName,
+    name: me?.displayName ?? home.displayName,
     path: pathname,
     daysLeft: home.daysLeft,
     claimDeadline: home.term.claimDeadlineAt,
