@@ -712,3 +712,6 @@ html[data-theme='dark'] .mmf-demobtn { background: #2b3b4f; }
 .mmf-cmp-add .menu button:hover, .mmf-cmp-add .menu button:focus-visible { background: var(--blue-50); }
 .mmf-cmp-add .menu .mmf-crest { flex: none; width: 32px; height: 32px; }
 .mmf-cmp-add .menu .nm { display: flex; flex-direction: column; line-height: 1.25; } .mmf-cmp-add .menu small { color: var(--mmf-muted); }
+
+/* The header menus are not Bootstrap's own dropdowns (no popper), so "align to the right edge" has to be said here; on a phone they never grow past the screen. */
+.dropdown-menu.dropdown-menu-end:not([data-bs-popper]) { right: 0; left: auto; max-width: calc(100vw - 24px); }

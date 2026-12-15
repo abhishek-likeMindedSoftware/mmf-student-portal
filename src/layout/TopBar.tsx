@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavCountsQuery } from '../api';
 import { landingPathFor, useAuth } from '../app/hooks';
 import { AvatarMenu } from './AvatarMenu';
+import { MobileMenu } from './MobileMenu';
 import { AccessibilityMenu, LanguageMenu } from './menus';
 
 interface Props { student: boolean; onToggleNav?: () => void; navOpen?: boolean; guestActions?: boolean }
@@ -22,12 +23,14 @@ export function TopBar({ student, onToggleNav, navOpen, guestActions }: Props) {
       )}
       <Link to="/" className="mmf-lockup-link" aria-label={t('nav.home', 'MyMassFuture home')}><BrandLockup agency={t('brand.agency', 'Department of Higher Education')} size={38} /></Link>
       <span className="mmf-spacer" />
-      <div className="d-flex align-items-center gap-1">
+      {/* A phone gets one menu button; everything below lives inside it. */}
+      <div className="d-sm-none"><MobileMenu student={student} unread={unread} guestActions={guestActions} /></div>
+      <div className="d-none d-sm-flex align-items-center gap-1">
         <LanguageMenu />
         <AccessibilityMenu />
         {guestActions && !user && (
           <>
-            <Link to="/login" className="btn btn-mmg ms-2">{t('landing.signInMmg', 'Sign in with MyMassGov')}</Link>
+            <Link to="/login" className="btn btn-primary ms-2">{t('landing.signIn', 'Sign in')}</Link>
           </>
         )}
         {guestActions && user && <Link to={landingPathFor(user)} className="btn btn-primary ms-2">{t('landing.continue', 'Go to my portal')}</Link>}

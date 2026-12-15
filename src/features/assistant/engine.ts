@@ -241,7 +241,7 @@ export function answer(intent: Intent, ctx: AssistantContext, t: Translate): Rep
       return {
         intent,
         text: ctx.isUnder18
-          ? t('assistant.consent.minor', 'Because you are under 18, a parent or guardian needs to give consent before you submit a claim. Invite them in Family Access. They sign in with MyMassGov and only see what you choose to share.')
+          ? t('assistant.consent.minor', 'Because you are under 18, a parent or guardian needs to give consent before you submit a claim. Invite them in Family Access: you send them a secure link, and they only see what you choose to share.')
           : ctx.isUnder18 === false
             ? t('assistant.consent.adult', 'You are 18 or older, so you do not need anyone\'s consent to claim. You can still invite family to follow along and choose what they can see.')
             : t('assistant.consent.any', 'If you are under 18, a parent or guardian must give consent before you submit a claim. Either way, you can invite family in Family Access and choose what they see.'),

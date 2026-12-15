@@ -40,7 +40,7 @@ export function LandingPage() {
   const { user } = useAuth();
   const landing = useLandingQuery(language);
   const colleges = landing.data?.segments.reduce((n, s) => n + s.institutions.length, 0) ?? 0;
-  const cta = <Link to={user ? landingPathFor(user) : '/login'} className="btn btn-primary btn-lg">{user ? t('landing.continue', 'Go to my portal') : t('landing.cta', 'Sign in or create an account')} <i className="bi bi-arrow-right ms-1" aria-hidden="true" /></Link>;
+  const cta = <Link to={user ? landingPathFor(user) : '/login'} className="btn btn-primary btn-lg">{user ? t('landing.continue', 'Go to my portal') : t('landing.cta', 'Sign in')} <i className="bi bi-arrow-right ms-1" aria-hidden="true" /></Link>;
   return (
     <div className="mmf-app">
       <SkipLink />
@@ -157,7 +157,7 @@ export function LandingPage() {
         <section className="mmf-land-cta" aria-labelledby="cta-title">
           <div className="mmf-wrap">
             <h2 id="cta-title">{t('landing.ctaTitle', 'Ready to see your offers?')}</h2>
-            <p>{t('landing.ctaText', 'Sign in with MyMassGov, then find your school record to see your offers.')}</p>
+            <p>{t('landing.ctaText', 'Sign in, then find your school record to see your offers.')}</p>
             {cta}
           </div>
         </section>

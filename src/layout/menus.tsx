@@ -6,40 +6,40 @@ import { useDisplay } from '../app/useDisplay';
 import { Menu } from '../components/Menu';
 import { LANGUAGES } from '../app/languages';
 
-export function LanguageMenu() {
-  const { t } = useTranslation();
+/** The language choices, used by the language menu and by the phone menu. */
+export function LanguageList({ close }: { close: () => void }) {
   const { language, setLanguage } = useDisplay();
   const { user } = useAuth();
   const [updateContact] = useUpdateContactMutation();
-  const choose = (l: Language, close: () => void) => {
+  const choose = (l: Language) => {
     setLanguage(l); close();
     // When signed in as a student, the choice is saved to the profile too (plan 6).
     if (user?.student?.studentId && !user.isPreview) void updateContact({ preferredLanguage: l });
   };
   return (
-    <Menu label={t('a11y.language', 'Language')} icon="translate">
-      {close => (
-        <ul className="list-unstyled mb-0">
-          {LANGUAGES.map(l => (
-            <li key={l.code}>
-              <button type="button" className="dropdown-item d-flex justify-content-between" lang={l.code} aria-current={language === l.code} onClick={() => choose(l.code, close)}>
-                {l.label}{language === l.code && <i className="bi bi-check-lg" aria-hidden="true" />}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Menu>
+    <ul className="list-unstyled mb-0">
+      {LANGUAGES.map(l => (
+        <li key={l.code}>
+          <button type="button" className="dropdown-item d-flex justify-content-between" lang={l.code} aria-current={language === l.code} onClick={() => choose(l.code)}>
+            {l.label}{language === l.code && <i className="bi bi-check-lg" aria-hidden="true" />}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-export function AccessibilityMenu() {
+export function LanguageMenu() {
+  const { t } = useTranslation();
+  return <Menu label={t('a11y.language', 'Language')} icon="translate">{close => <LanguageList close={close} />}</Menu>;
+}
+
+/** The display settings (theme, text size, contrast), used by the display menu and by the phone menu. */
+export function DisplaySettings() {
   const { t } = useTranslation();
   const { display, setDisplay } = useDisplay();
   return (
-    <Menu label={t('a11y.display', 'Display settings')} icon="universal-access-circle">
-      {() => (
-        <div className="px-2" style={{ minWidth: 260 }}>
+      <div className="px-2">
           <fieldset className="mb-2">
             <legend className="fs-6 fw-semibold">{t('a11y.appearance', 'Appearance')}</legend>
             {([['light', t('a11y.light', 'Light'), 'sun'], ['dark', t('a11y.dark', 'Dark'), 'moon-stars'], ['system', t('a11y.device', 'Device'), 'display']] as const).map(([k, l, ic]) => (
@@ -65,7 +65,10 @@ export function AccessibilityMenu() {
             </div>
           ))}
         </div>
-      )}
-    </Menu>
   );
+}
+
+export function AccessibilityMenu() {
+  const { t } = useTranslation();
+  return <Menu label={t('a11y.display', 'Display settings')} icon="universal-access-circle">{() => <DisplaySettings />}</Menu>;
 }
