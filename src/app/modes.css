@@ -1,0 +1,292 @@
+/*
+ * Display modes, applied on <html> by DisplayProvider:
+ *   data-theme="dark"  the dark colour scheme (also set by "Device default" when the device prefers dark)
+ *   .hc                high contrast: pure black and white, thick borders, no tints, shadows or gradients, always-underlined links
+ *   .hc + dark         the same in reverse: white and yellow on black
+ * Everything is driven by the tokens in theme.css, so most of the app follows without per-page rules.
+ * This file loads last on purpose.
+ */
+
+/* ======================================================================
+   Dark
+   ====================================================================== */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: #172231; --footer-bg: #111b28; --mmf-page: #0d1520;
+  --n-0: #172231; --n-50: #1b2736; --n-100: #213044; --n-150: #283a50; --n-200: #31455d; --n-300: #4b6079;
+  --n-500: #8d9db3; --n-600: #a9b7ca; --n-700: #c5d0de; --n-900: #e8eef6;
+  --blue-50: #15263a; --blue-100: #1b3452; --blue-200: #284a70; --blue-300: #3d6fa5;
+  --mmf-primary: #5aa6e8; --primary-fill: #2b78bf; --mmf-primary-hover: #8cc2f2; --mmf-primary-dark: #a9d2f7;
+  --mmf-text: #e8eef6; --ink: #e8eef6; --mmf-muted: #a9b7ca; --mmf-border: #2d4058; --mmf-line-soft: #243449; --mmf-input-border: #5d7189;
+  --mmf-focus: #8cc2f2; --mmf-light: #15263a;
+  --tone-blue: #5aa6e8; --tone-blue-bg: #1b3452; --tone-blue-ink: #bcdcfa;
+  --tone-green: #4fb286; --tone-green-bg: #163528; --tone-green-ink: #a9e3c6;
+  --tone-amber: #e0a23a; --tone-amber-bg: #3a2c10; --tone-amber-ink: #f3d48f;
+  --tone-red: #ef7b70; --tone-red-bg: #3d1d1b; --tone-red-ink: #f7b9b2;
+  --tone-teal: #4fc0c2; --tone-teal-bg: #12373a; --tone-teal-ink: #a6e4e5;
+  --tone-violet: #a58fe0; --tone-violet-bg: #2a2142; --tone-violet-ink: #d3c8f3;
+  --success-bg: #163528; --warn-bg: #3a2c10; --danger-bg: #3d1d1b; --info-bg: #1b3452;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5); --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5); --shadow-lift: 0 12px 28px rgba(0, 0, 0, 0.6);
+  --bs-body-bg: #0d1520; --bs-body-color: #e8eef6; --bs-body-color-rgb: 232, 238, 246; --bs-secondary-color: #a9b7ca; --bs-border-color: #2d4058;
+  --bs-heading-color: #e8eef6; --bs-emphasis-color: #fff; --bs-link-color: #7fb8ee; --bs-link-color-rgb: 127, 184, 238; --bs-link-hover-color: #a9d2f7;
+  --bs-tertiary-bg: #1b2736; --bs-secondary-bg: #213044; --bs-light: #15263a;
+}
+html[data-theme='dark'] .mmf-seal:not(.mmf-seal-invert) { filter: brightness(0) invert(0.92); }
+html[data-theme='dark'] .mmf-lockup-text strong { color: #bcdcfa; }
+html[data-theme='dark'] .mmf-lockup-text strong .fut { color: #7fe0ab; }
+html[data-theme='dark'] .mmf-footer { border-top-color: #243449; color: #c5d0de; }
+html[data-theme='dark'] .mmf-footer a { color: #e8eef6; }
+html[data-theme='dark'] .mmf-footer p, html[data-theme='dark'] .mmf-footer-brand span { color: #a9b7ca; }
+html[data-theme='dark'] .mmf-footer-brand strong { color: #e8eef6; }
+html[data-theme='dark'] .mmf-footer-bottom { border-top-color: #243449; }
+html[data-theme='dark'] .btn-outline-secondary { --bs-btn-border-color: #3b516b; --bs-btn-hover-bg: #213044; --bs-btn-hover-border-color: #5d7189; --bs-btn-active-bg: #283a50; --bs-btn-color: #e8eef6; --bs-btn-hover-color: #fff; --bs-btn-active-color: #fff; --bs-btn-disabled-color: #8d9db3; --bs-btn-disabled-border-color: #2d4058; }
+html[data-theme='dark'] .btn-outline-primary { --bs-btn-hover-bg: #284a70; --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: #284a70; --bs-btn-active-bg: #31588a; --bs-btn-active-color: #fff; --bs-btn-active-border-color: #31588a; }
+html[data-theme='dark'] .btn-outline-danger { --bs-btn-color: #f7b9b2; --bs-btn-bg: #3d1d1b; --bs-btn-border-color: #3d1d1b; --bs-btn-hover-bg: #542523; --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: #542523; --bs-btn-active-bg: #6a2f2c; --bs-btn-active-color: #fff; --bs-btn-disabled-color: #f7b9b2; --bs-btn-disabled-bg: #3d1d1b; }
+html[data-theme='dark'] .btn-mmg { --bs-btn-bg: #2a8a62; --bs-btn-border-color: #2a8a62; --bs-btn-hover-bg: #34a075; --bs-btn-hover-border-color: #34a075; }
+html[data-theme='dark'] .badge.text-bg-primary, html[data-theme='dark'] .badge.text-bg-info { color: #bcdcfa !important; }
+html[data-theme='dark'] .badge.text-bg-success { color: #a9e3c6 !important; border-color: #245a40 !important; }
+html[data-theme='dark'] .badge.text-bg-warning { color: #f3d48f !important; border-color: #5c4416 !important; }
+html[data-theme='dark'] .badge.text-bg-danger { color: #f7b9b2 !important; border-color: #6a2f2c !important; }
+html[data-theme='dark'] .badge.text-bg-secondary, html[data-theme='dark'] .badge.text-bg-light { color: #c5d0de !important; border-color: #31455d !important; }
+html[data-theme='dark'] .alert-info { --bs-alert-bg: #15263a; --bs-alert-border-color: #284a70; --bs-alert-color: #bcdcfa; }
+html[data-theme='dark'] .alert-success { --bs-alert-bg: #163528; --bs-alert-border-color: #245a40; --bs-alert-color: #a9e3c6; }
+html[data-theme='dark'] .alert-warning { --bs-alert-bg: #3a2c10; --bs-alert-border-color: #5c4416; --bs-alert-color: #f3d48f; }
+html[data-theme='dark'] .alert-danger { --bs-alert-bg: #3d1d1b; --bs-alert-border-color: #6a2f2c; --bs-alert-color: #f7b9b2; }
+html[data-theme='dark'] .leaflet-container { filter: brightness(0.78) contrast(1.05) saturate(0.8); }
+html[data-theme='dark'] .mmf-banner-img, html[data-theme='dark'] .mmf-gallery img { filter: brightness(0.88); }
+html[data-theme='dark'] .mmf-collegestrip .pic .mmf-banner-img { filter: brightness(0.88); }
+html[data-theme='dark'] .mmf-tile.tone-amber .value { color: #f3d48f; }
+html[data-theme='dark'] .mmf-navlink.active { background: #1b3452; color: #bcdcfa; }
+html[data-theme='dark'] .mmf-navlink.active i { color: #8cc2f2; }
+html[data-theme='dark'] .mmf-sidenav-who { background: #15263a; }
+html[data-theme='dark'] .mmf-login-wrap, html[data-theme='dark'] .mmf-login-card { background: transparent; }
+
+/* ======================================================================
+   High contrast (light): black on white
+   ====================================================================== */
+html.hc {
+  --surface: #fff; --footer-bg: #fff; --mmf-page: #fff; --bs-body-bg: #fff; --bs-body-color: #000; --bs-body-color-rgb: 0, 0, 0;
+  --mmf-text: #000; --ink: #000; --mmf-muted: #000; --mmf-border: #000; --mmf-line-soft: #000; --mmf-input-border: #000; --bs-border-color: #000; --bs-secondary-color: #000;
+  --n-0: #fff; --n-50: #fff; --n-100: #fff; --n-150: #fff; --n-200: #000; --n-300: #000; --n-500: #000; --n-600: #000; --n-700: #000; --n-900: #000;
+  --blue-50: #fff; --blue-100: #fff; --blue-200: #fff; --blue-300: #000;
+  --mmf-primary: #00338d; --primary-fill: #000; --mmf-primary-hover: #001f5c; --mmf-primary-dark: #001f5c; --mmf-focus: #000;
+  --bs-link-color: #00338d; --bs-link-color-rgb: 0, 51, 141; --bs-link-hover-color: #001f5c; --bs-heading-color: #000;
+  --tone-blue: #000; --tone-blue-bg: #fff; --tone-blue-ink: #000; --tone-green: #000; --tone-green-bg: #fff; --tone-green-ink: #000;
+  --tone-amber: #000; --tone-amber-bg: #fff; --tone-amber-ink: #000; --tone-red: #000; --tone-red-bg: #fff; --tone-red-ink: #000;
+  --tone-teal: #000; --tone-teal-bg: #fff; --tone-teal-ink: #000; --tone-violet: #000; --tone-violet-bg: #fff; --tone-violet-ink: #000;
+  --success-bg: #fff; --warn-bg: #fff; --danger-bg: #fff; --info-bg: #fff; --mmf-light: #fff;
+  --shadow-card: none; --shadow-md: none; --shadow-lift: none; --brand-grad: #000;
+}
+html.hc *, html.hc *::before, html.hc *::after { box-shadow: none !important; text-shadow: none !important; }
+html.hc body { background: #fff; color: #000; }
+html.hc a { text-decoration: underline !important; text-decoration-thickness: 2px; }
+html.hc .text-secondary, html.hc .text-muted, html.hc .form-text, html.hc small, html.hc .small, html.hc .muted { color: #000 !important; }
+html.hc ::placeholder { color: #000; opacity: 0.75; }
+/* Boundaries: every container, field and control has a visible edge, since tints no longer separate them. */
+html.hc .card, html.hc .mmf-header, html.hc .mmf-sidenav, html.hc .mmf-footer, html.hc .dropdown-menu, html.hc .modal-content, html.hc .list-group-item, html.hc .alert,
+html.hc .mmf-tile, html.hc .mmf-famhead, html.hc .mmf-phead, html.hc .mmf-ppanel, html.hc .mmf-offer, html.hc .mmf-claimsteps li, html.hc .mmf-claimrow, html.hc .mmf-track, html.hc .mmf-mini, html.hc .mmf-collegestrip,
+html.hc .mmf-collegecard, html.hc .mmf-prefgroup, html.hc .mmf-consent, html.hc .mmf-step { border: 2px solid #000 !important; background: #fff !important; }
+html.hc .mmf-header, html.hc .mmf-footer { border-width: 0 0 3px 0 !important; }
+html.hc .mmf-footer { border-width: 3px 0 0 0 !important; }
+html.hc .mmf-sidenav { border-width: 0 3px 0 0 !important; }
+html.hc .form-control, html.hc .form-select, html.hc .form-check-input, html.hc textarea, html.hc select { border: 2px solid #000 !important; background-color: #fff; color: #000; border-radius: 4px; }
+html.hc .form-check-input:checked { background-color: #000; border-color: #000; }
+html.hc .form-switch .form-check-input:not(:checked) { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23000'/%3e%3c/svg%3e"); }
+html.hc .card-header, html.hc .card-footer, html.hc .card .card-header { border-bottom: 2px solid #000; background: #fff; }
+/* Headings stay plain black. */
+html.hc h1, html.hc h2, html.hc h3, html.hc h4, html.hc h5, html.hc h6, html.hc .h1, html.hc .h2, html.hc .h3 { color: #000; }
+/* Buttons: solid black, or white with a black frame. Hover inverts, so state never depends on hue. */
+html.hc .btn { border-width: 2px !important; border-style: solid; font-weight: 700; }
+html.hc .btn-primary, html.hc .btn-dark, html.hc .btn-danger, html.hc .btn-mmg { --bs-btn-bg: #000; --bs-btn-color: #fff; --bs-btn-border-color: #000; --bs-btn-hover-bg: #fff; --bs-btn-hover-color: #000; --bs-btn-hover-border-color: #000; --bs-btn-active-bg: #fff; --bs-btn-active-color: #000; --bs-btn-active-border-color: #000; background: #000; color: #fff; border-color: #000; }
+html.hc .btn-primary:hover, html.hc .btn-dark:hover, html.hc .btn-danger:hover, html.hc .btn-mmg:hover { background: #fff; color: #000; }
+html.hc .btn-outline-primary, html.hc .btn-outline-secondary, html.hc .btn-outline-danger, html.hc .btn-light, html.hc .btn-link { --bs-btn-bg: #fff; --bs-btn-color: #000; --bs-btn-border-color: #000; --bs-btn-hover-bg: #000; --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: #000; --bs-btn-active-bg: #000; --bs-btn-active-color: #fff; --bs-btn-disabled-bg: #fff; --bs-btn-disabled-color: #000; --bs-btn-disabled-border-color: #000; background: #fff; color: #000; border-color: #000; }
+html.hc .btn-outline-primary:hover, html.hc .btn-outline-secondary:hover, html.hc .btn-outline-danger:hover, html.hc .btn-light:hover { background: #000; color: #fff; }
+html.hc .btn:disabled, html.hc .btn.disabled { opacity: 1; border-style: dashed; }
+html.hc .btn:disabled, html.hc .btn.disabled { background: #fff !important; color: #000 !important; }
+html.hc .mmf-demobtn { background: #000; border: 2px solid #000; }
+/* Status: text and icon on white with a frame. */
+html.hc .badge, html.hc .mmf-chip, html.hc .mmf-best { background: #fff !important; color: #000 !important; border: 2px solid #000 !important; }
+html.hc .mmf-count, html.hc .badge.rounded-pill.text-bg-danger.position-absolute { background: #000 !important; color: #fff !important; border: 2px solid #fff !important; }
+/* Navigation: the current page is solid black. */
+html.hc .mmf-navlink { color: #000; }
+html.hc .mmf-navlink i { color: #000; }
+html.hc .mmf-navlink:hover { background: #fff; outline: 2px solid #000; }
+html.hc .mmf-navlink.active { background: #000; color: #fff; outline: 0; }
+html.hc .mmf-navlink.active i { color: #fff; }
+html.hc .mmf-nav-group, html.hc .mmf-nav-group-label { border-color: #000; color: #000; }
+html.hc .mmf-tab.active, html.hc .mmf-tabs [aria-selected='true'], html.hc .mmf-tabs .active { background: #000 !important; color: #fff !important; }
+html.hc .mmf-tabs button, html.hc .mmf-tabs a { color: #000; }
+html.hc .mmf-sidenav-who { background: #fff; border-bottom: 2px solid #000; }
+/* Headers: solid black bands with white text, no photos behind text. */
+html.hc .mmf-hero, html.hc .mmf-land-hero, html.hc .mmf-land-cta, html.hc .mmf-login-brand, html.hc .mmf-welcome, html.hc .mmf-next { background: #000 !important; color: #fff !important; border: 2px solid #000; }
+html.hc .mmf-hero *, html.hc .mmf-land-hero h1, html.hc .mmf-land-hero .lead, html.hc .mmf-land-cta *, html.hc .mmf-login-brand * { color: #fff !important; }
+html.hc .mmf-hero::before, html.hc .mmf-land-hero::before, html.hc .mmf-land-hero::after, html.hc .mmf-land-cta::before { display: none !important; }
+html.hc .mmf-hero .btn-primary, html.hc .mmf-land-cta .btn-primary, html.hc .mmf-welcome .btn-primary { background: #fff !important; color: #000 !important; border-color: #fff !important; }
+html.hc .mmf-hero .btn-primary:hover, html.hc .mmf-land-cta .btn-primary:hover { background: #000 !important; color: #fff !important; }
+html.hc .mmf-welcome .facts li { background: #fff; color: #000; border: 2px solid #fff; }
+html.hc .mmf-welcome .facts li * { color: #000 !important; }
+html.hc .mmf-land-hero .mmf-show { filter: grayscale(1) contrast(1.2); }
+html.hc .mmf-banner, html.hc .mmf-banner-bar { background: #000 !important; color: #fff !important; }
+html.hc .mmf-banner a, html.hc .mmf-banner button { color: #fff !important; }
+html.hc .mmf-tabs .nav-link { color: #000; border-bottom: 3px solid transparent; }
+html.hc .mmf-tabs .nav-link.active { background: #000 !important; color: #fff !important; border-bottom-color: #000; }
+html.hc .mmf-tabs .nav-link.active .badge { background: #fff !important; color: #000 !important; border-color: #fff !important; }
+html.hc .mmf-tabs { border-bottom: 3px solid #000; }
+html.hc .mmf-banner-img, html.hc .mmf-gallery img { filter: grayscale(0.3) contrast(1.1); }
+/* Progress and tracker: shapes and text carry the state, so markers get a frame and a fill pattern for "done". */
+html.hc .mmf-steps li .dot, html.hc .mmf-tracker li .marker { border: 2px solid #000 !important; background: #fff !important; color: #000 !important; }
+html.hc .mmf-steps li.done .dot, html.hc .mmf-tracker li.done .marker, html.hc .mmf-steps li.current .dot, html.hc .mmf-tracker li.current .marker { background: #000 !important; color: #fff !important; }
+html.hc .mmf-steps li:not(:last-child)::before, html.hc .mmf-tracker li:not(:last-child)::before { background: #000 !important; height: 3px; }
+html.hc .progress { border: 2px solid #000; background: #fff; }
+html.hc .progress-bar { background: #000; }
+html.hc .mmf-avatar, html.hc .mmf-crest, html.hc .mmf-persona-avatar { background: #000 !important; color: #fff !important; border: 2px solid #000; }
+html.hc .mmf-persona { border: 2px solid #000; background: #fff; }
+html.hc .mmf-persona:hover { background: #000; color: #fff; }
+html.hc .mmf-tile .chip, html.hc .titleicon, html.hc .mmf-pagehead .titleicon { background: #fff !important; color: #000 !important; border: 2px solid #000; }
+html.hc .mmf-tile .value, html.hc .mmf-tile.tone-amber .value { color: #000; }
+html.hc .mmf-iconbtn, html.hc .mmf-userbtn { color: #000; }
+html.hc .mmf-iconbtn:hover, html.hc .mmf-userbtn:hover { background: #fff; outline: 2px solid #000; }
+html.hc .table > :not(caption) > * > * { border-color: #000; background: #fff; color: #000; }
+html.hc .list-group-item.active { background: #000; color: #fff; border-color: #000; }
+html.hc hr { border-color: #000; opacity: 1; border-top-width: 2px; }
+html.hc .leaflet-container { filter: grayscale(1) contrast(1.3); }
+html.hc .modal-backdrop { --bs-backdrop-opacity: 0.85; --bs-backdrop-bg: #000; }
+html.hc .dropdown-item:hover, html.hc .dropdown-item:focus, html.hc .dropdown-item.active { background: #000; color: #fff; }
+/* Focus: a thick black ring with a white gap and a second ring, visible on white and on black. */
+html.hc :focus-visible { outline: 4px solid #000 !important; outline-offset: 2px !important; box-shadow: 0 0 0 7px #fff, 0 0 0 10px #000 !important; border-radius: 4px; }
+html.hc .mmf-hero :focus-visible, html.hc .mmf-land-hero :focus-visible, html.hc .mmf-land-cta :focus-visible, html.hc .mmf-login-brand :focus-visible { outline-color: #fff !important; box-shadow: 0 0 0 6px #000, 0 0 0 9px #fff !important; }
+html.hc .skip-link:focus { background: #000; color: #fff; outline: 4px solid #fff; }
+
+/* ======================================================================
+   High contrast + dark: white and yellow on black
+   ====================================================================== */
+html.hc[data-theme='dark'] {
+  --surface: #000; --footer-bg: #000; --mmf-page: #000; --bs-body-bg: #000; --bs-body-color: #fff; --bs-body-color-rgb: 255, 255, 255;
+  --mmf-text: #fff; --ink: #fff; --mmf-muted: #fff; --mmf-border: #fff; --mmf-line-soft: #fff; --mmf-input-border: #fff; --bs-border-color: #fff; --bs-secondary-color: #fff;
+  --n-0: #000; --n-50: #000; --n-100: #000; --n-150: #000; --n-200: #fff; --n-300: #fff; --n-500: #fff; --n-600: #fff; --n-700: #fff; --n-900: #fff;
+  --blue-50: #000; --blue-100: #000; --blue-200: #000; --blue-300: #fff;
+  --mmf-primary: #ffe14d; --primary-fill: #ffe14d; --mmf-primary-hover: #fff; --mmf-primary-dark: #fff; --mmf-focus: #ffe14d;
+  --bs-link-color: #ffe14d; --bs-link-color-rgb: 255, 225, 77; --bs-link-hover-color: #fff; --bs-heading-color: #fff;
+  --tone-blue: #fff; --tone-blue-bg: #000; --tone-blue-ink: #fff; --tone-green: #fff; --tone-green-bg: #000; --tone-green-ink: #fff;
+  --tone-amber: #fff; --tone-amber-bg: #000; --tone-amber-ink: #fff; --tone-red: #fff; --tone-red-bg: #000; --tone-red-ink: #fff;
+  --tone-teal: #fff; --tone-teal-bg: #000; --tone-teal-ink: #fff; --tone-violet: #fff; --tone-violet-bg: #000; --tone-violet-ink: #fff;
+  --success-bg: #000; --warn-bg: #000; --danger-bg: #000; --info-bg: #000; --mmf-light: #000;
+}
+html.hc[data-theme='dark'] body { background: #000; color: #fff; }
+html.hc[data-theme='dark'] .text-secondary, html.hc[data-theme='dark'] .text-muted, html.hc[data-theme='dark'] .form-text, html.hc[data-theme='dark'] small, html.hc[data-theme='dark'] .small, html.hc[data-theme='dark'] .muted { color: #fff !important; }
+html.hc[data-theme='dark'] ::placeholder { color: #fff; }
+html.hc[data-theme='dark'] .card, html.hc[data-theme='dark'] .mmf-header, html.hc[data-theme='dark'] .mmf-sidenav, html.hc[data-theme='dark'] .mmf-footer, html.hc[data-theme='dark'] .dropdown-menu, html.hc[data-theme='dark'] .modal-content, html.hc[data-theme='dark'] .list-group-item, html.hc[data-theme='dark'] .alert,
+html.hc[data-theme='dark'] .mmf-tile, html.hc[data-theme='dark'] .mmf-famhead, html.hc[data-theme='dark'] .mmf-phead, html.hc[data-theme='dark'] .mmf-ppanel, html.hc[data-theme='dark'] .mmf-offer, html.hc[data-theme='dark'] .mmf-claimsteps li, html.hc[data-theme='dark'] .mmf-claimrow, html.hc[data-theme='dark'] .mmf-track, html.hc[data-theme='dark'] .mmf-mini, html.hc[data-theme='dark'] .mmf-collegestrip,
+html.hc[data-theme='dark'] .mmf-collegecard, html.hc[data-theme='dark'] .mmf-prefgroup, html.hc[data-theme='dark'] .mmf-consent, html.hc[data-theme='dark'] .mmf-step { border-color: #fff !important; background: #000 !important; }
+html.hc[data-theme='dark'] .form-control, html.hc[data-theme='dark'] .form-select, html.hc[data-theme='dark'] .form-check-input, html.hc[data-theme='dark'] textarea, html.hc[data-theme='dark'] select { border-color: #fff !important; background-color: #000; color: #fff; }
+html.hc[data-theme='dark'] .form-check-input:checked { background-color: #ffe14d; border-color: #ffe14d; }
+html.hc[data-theme='dark'] .card-header, html.hc[data-theme='dark'] .card-footer { border-color: #fff; background: #000; }
+html.hc[data-theme='dark'] h1, html.hc[data-theme='dark'] h2, html.hc[data-theme='dark'] h3, html.hc[data-theme='dark'] h4, html.hc[data-theme='dark'] h5, html.hc[data-theme='dark'] h6 { color: #fff; }
+html.hc[data-theme='dark'] .btn-primary, html.hc[data-theme='dark'] .btn-dark, html.hc[data-theme='dark'] .btn-danger, html.hc[data-theme='dark'] .btn-mmg { --bs-btn-bg: #ffe14d; --bs-btn-color: #000; --bs-btn-border-color: #ffe14d; --bs-btn-hover-bg: #000; --bs-btn-hover-color: #ffe14d; --bs-btn-hover-border-color: #ffe14d; --bs-btn-active-bg: #000; --bs-btn-active-color: #ffe14d; background: #ffe14d; color: #000; border-color: #ffe14d; }
+html.hc[data-theme='dark'] .btn-primary:hover, html.hc[data-theme='dark'] .btn-dark:hover, html.hc[data-theme='dark'] .btn-danger:hover, html.hc[data-theme='dark'] .btn-mmg:hover { background: #000; color: #ffe14d; }
+html.hc[data-theme='dark'] .btn-outline-primary, html.hc[data-theme='dark'] .btn-outline-secondary, html.hc[data-theme='dark'] .btn-outline-danger, html.hc[data-theme='dark'] .btn-light, html.hc[data-theme='dark'] .btn-link { --bs-btn-bg: #000; --bs-btn-color: #fff; --bs-btn-border-color: #fff; --bs-btn-hover-bg: #fff; --bs-btn-hover-color: #000; --bs-btn-hover-border-color: #fff; --bs-btn-active-bg: #fff; --bs-btn-active-color: #000; --bs-btn-disabled-bg: #000; --bs-btn-disabled-color: #fff; --bs-btn-disabled-border-color: #fff; background: #000; color: #fff; border-color: #fff; }
+html.hc[data-theme='dark'] .btn-outline-primary:hover, html.hc[data-theme='dark'] .btn-outline-secondary:hover, html.hc[data-theme='dark'] .btn-outline-danger:hover, html.hc[data-theme='dark'] .btn-light:hover { background: #fff; color: #000; }
+html.hc[data-theme='dark'] .btn:disabled, html.hc[data-theme='dark'] .btn.disabled { background: #000 !important; color: #fff !important; }
+html.hc[data-theme='dark'] .mmf-demobtn { background: #000; border: 2px solid #fff; color: #fff; }
+html.hc[data-theme='dark'] .badge, html.hc[data-theme='dark'] .mmf-chip, html.hc[data-theme='dark'] .mmf-best { background: #000 !important; color: #fff !important; border-color: #fff !important; }
+html.hc[data-theme='dark'] .mmf-count, html.hc[data-theme='dark'] .badge.rounded-pill.text-bg-danger.position-absolute { background: #ffe14d !important; color: #000 !important; border-color: #000 !important; }
+html.hc[data-theme='dark'] .mmf-navlink, html.hc[data-theme='dark'] .mmf-navlink i, html.hc[data-theme='dark'] .mmf-nav-group-label { color: #fff; }
+html.hc[data-theme='dark'] .mmf-navlink:hover { background: #000; outline-color: #fff; }
+html.hc[data-theme='dark'] .mmf-navlink.active, html.hc[data-theme='dark'] .mmf-navlink.active i { background: #ffe14d; color: #000; }
+html.hc[data-theme='dark'] .mmf-tab.active, html.hc[data-theme='dark'] .mmf-tabs [aria-selected='true'], html.hc[data-theme='dark'] .mmf-tabs .active { background: #ffe14d !important; color: #000 !important; }
+html.hc[data-theme='dark'] .mmf-tabs button, html.hc[data-theme='dark'] .mmf-tabs a { color: #fff; }
+html.hc[data-theme='dark'] .mmf-sidenav-who { background: #000; border-color: #fff; }
+html.hc[data-theme='dark'] .mmf-hero, html.hc[data-theme='dark'] .mmf-land-hero, html.hc[data-theme='dark'] .mmf-land-cta, html.hc[data-theme='dark'] .mmf-login-brand, html.hc[data-theme='dark'] .mmf-welcome, html.hc[data-theme='dark'] .mmf-next { background: #000 !important; border: 2px solid #fff; }
+html.hc[data-theme='dark'] .mmf-hero .btn-primary, html.hc[data-theme='dark'] .mmf-land-cta .btn-primary, html.hc[data-theme='dark'] .mmf-welcome .btn-primary { background: #ffe14d !important; color: #000 !important; border-color: #ffe14d !important; }
+html.hc[data-theme='dark'] .mmf-welcome .facts li { background: #000; color: #fff; border-color: #fff; }
+html.hc[data-theme='dark'] .mmf-welcome .facts li * { color: #fff !important; }
+html.hc[data-theme='dark'] .mmf-steps li .dot, html.hc[data-theme='dark'] .mmf-tracker li .marker { border-color: #fff !important; background: #000 !important; color: #fff !important; }
+html.hc[data-theme='dark'] .mmf-steps li.done .dot, html.hc[data-theme='dark'] .mmf-tracker li.done .marker, html.hc[data-theme='dark'] .mmf-steps li.current .dot, html.hc[data-theme='dark'] .mmf-tracker li.current .marker { background: #ffe14d !important; color: #000 !important; border-color: #ffe14d !important; }
+html.hc[data-theme='dark'] .mmf-steps li:not(:last-child)::before, html.hc[data-theme='dark'] .mmf-tracker li:not(:last-child)::before { background: #fff !important; }
+html.hc[data-theme='dark'] .progress { border-color: #fff; background: #000; }
+html.hc[data-theme='dark'] .progress-bar { background: #ffe14d; }
+html.hc[data-theme='dark'] .mmf-avatar, html.hc[data-theme='dark'] .mmf-crest, html.hc[data-theme='dark'] .mmf-persona-avatar { background: #ffe14d !important; color: #000 !important; border-color: #ffe14d; }
+html.hc[data-theme='dark'] .mmf-persona { border-color: #fff; background: #000; }
+html.hc[data-theme='dark'] .mmf-persona:hover { background: #fff; color: #000; }
+html.hc[data-theme='dark'] .mmf-tile .chip, html.hc[data-theme='dark'] .titleicon, html.hc[data-theme='dark'] .mmf-pagehead .titleicon { background: #000 !important; color: #fff !important; border-color: #fff; }
+html.hc[data-theme='dark'] .mmf-tile .value, html.hc[data-theme='dark'] .mmf-tile.tone-amber .value, html.hc[data-theme='dark'] .mmf-iconbtn, html.hc[data-theme='dark'] .mmf-userbtn { color: #fff; }
+html.hc[data-theme='dark'] .mmf-iconbtn:hover, html.hc[data-theme='dark'] .mmf-userbtn:hover { background: #000; outline-color: #fff; }
+html.hc[data-theme='dark'] .table > :not(caption) > * > * { border-color: #fff; background: #000; color: #fff; }
+html.hc[data-theme='dark'] hr { border-color: #fff; }
+html.hc[data-theme='dark'] .dropdown-item:hover, html.hc[data-theme='dark'] .dropdown-item:focus, html.hc[data-theme='dark'] .dropdown-item.active { background: #ffe14d; color: #000; }
+html.hc[data-theme='dark'] :focus-visible { outline: 4px solid #ffe14d !important; box-shadow: 0 0 0 7px #000, 0 0 0 10px #fff !important; }
+html.hc[data-theme='dark'] .mmf-banner, html.hc[data-theme='dark'] .mmf-banner-bar { background: #000 !important; border-bottom: 2px solid #fff; }
+html.hc[data-theme='dark'] .mmf-tabs .nav-link { color: #fff; }
+html.hc[data-theme='dark'] .mmf-tabs .nav-link.active { background: #ffe14d !important; color: #000 !important; border-bottom-color: #ffe14d; }
+html.hc[data-theme='dark'] .mmf-tabs { border-bottom-color: #fff; }
+html.hc[data-theme='dark'] .mmf-seal:not(.mmf-seal-invert) { filter: brightness(0) invert(1); }
+html.hc[data-theme='dark'] .skip-link:focus { background: #ffe14d; color: #000; }
+
+/* ======================================================================
+   Windows contrast themes (forced colors): keep edges, drop decoration
+   ====================================================================== */
+@media (forced-colors: active) {
+  .card, .mmf-tile, .mmf-offer, .mmf-header, .mmf-sidenav, .mmf-footer, .dropdown-menu, .modal-content, .mmf-claimsteps li, .mmf-claimrow, .mmf-track, .mmf-famhead, .mmf-phead, .mmf-ppanel, .mmf-mini, .mmf-collegecard, .mmf-persona { border: 1px solid CanvasText; }
+  .btn, .badge, .mmf-chip, .form-control, .form-select { border: 1px solid ButtonText; }
+  .btn-primary, .mmf-navlink.active { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .mmf-hero, .mmf-land-hero, .mmf-land-cta, .mmf-login-brand { forced-color-adjust: auto; border: 1px solid CanvasText; }
+  :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
+  .mmf-steps li .dot, .mmf-tracker li .marker { border: 2px solid CanvasText; }
+  a { text-decoration: underline; }
+}
+
+/* Bootstrap's contextual table rows hard-code black text; follow the theme instead. */
+html[data-theme='dark'] .table-light, html[data-theme='dark'] .table-primary { --bs-table-color: var(--ink); --bs-table-bg: #172a40; --bs-table-border-color: var(--mmf-border); color: var(--ink); }
+html[data-theme='dark'] .table-primary { --bs-table-bg: #1b3452; }
+html[data-theme='dark'] .text-success { color: #6fd6a0 !important; }
+html.hc .table-light, html.hc .table-primary { --bs-table-color: #000; --bs-table-bg: #fff; }
+html.hc[data-theme='dark'] .table-light, html.hc[data-theme='dark'] .table-primary { --bs-table-color: #fff; --bs-table-bg: #000; color: #fff; }
+html.hc .text-success { color: inherit !important; }
+
+/* ---- Dark mode refinements: heroes, alerts, light-only Bootstrap helpers, FAQ links ---- */
+html[data-theme='dark']:not(.hc) .mmf-hero { background: radial-gradient(900px 420px at 85% 10%, rgba(90, 150, 210, 0.2), transparent 60%), linear-gradient(135deg, #0a1f36 0%, #0e3152 55%, #0b2744 100%); }
+html[data-theme='dark']:not(.hc) .mmf-hero.tone-green { background: radial-gradient(900px 420px at 85% 10%, rgba(120, 200, 160, 0.16), transparent 60%), linear-gradient(135deg, #0f2f21 0%, #1a4a35 60%, #1f5740 100%); }
+html[data-theme='dark']:not(.hc) .mmf-hero.tone-amber { background: radial-gradient(900px 420px at 85% 10%, rgba(255, 214, 140, 0.14), transparent 60%), linear-gradient(135deg, #3a2300 0%, #53340a 60%, #62400d 100%); }
+html[data-theme='dark']:not(.hc) .mmf-hero::before { background: #1d4f80; opacity: 0.18; }
+html[data-theme='dark']:not(.hc) .mmf-land-cta { background: linear-gradient(135deg, #07162a, #0b2744 55%, #0e3152); }
+html[data-theme='dark']:not(.hc) .mmf-land-hero > .mmf-show { background: #07162a; }
+html[data-theme='dark']:not(.hc) .mmf-show::after { background: linear-gradient(to right, rgba(7, 22, 42, 0.7), transparent 38%), linear-gradient(to top, rgba(5, 14, 28, 0.78), transparent 45%); }
+html[data-theme='dark']:not(.hc) .mmf-hero .btn-ghost { background: #07162a; border-color: #1f4a73; }
+
+html[data-theme='dark'] .alert-info { color: #bcdcfa; border-color: #2c5683; }
+html[data-theme='dark'] .alert-warning { color: #f3d48f; border-color: #6b4d12; }
+html[data-theme='dark'] .alert-danger { color: #f7b9b2; border-color: #7a2f2a; }
+html[data-theme='dark'] .alert-success { color: #a9e3c6; border-color: #2a6246; }
+html[data-theme='dark'] .alert-link { color: inherit; }
+html[data-theme='dark'] .bg-light, html[data-theme='dark'] .card.bg-light { background: #15263a !important; color: var(--ink); }
+html[data-theme='dark'] .btn-light { --bs-btn-color: #e8eef6; --bs-btn-bg: #15263a; --bs-btn-border-color: #2d4058; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #1b3452; --bs-btn-hover-border-color: #3b516b; --bs-btn-active-bg: #213044; --bs-btn-active-color: #fff; }
+html[data-theme='dark'] .text-bg-light { background: #213044 !important; color: #e8eef6 !important; }
+html[data-theme='dark'] .text-bg-secondary { background: #34485f !important; color: #fff !important; }
+html[data-theme='dark'] .list-group-item.active { background: #1b3452; border-color: #2c5683; color: #bcdcfa; }
+html[data-theme='dark'] .accordion { --bs-accordion-bg: var(--surface); --bs-accordion-color: var(--ink); --bs-accordion-btn-color: #8cc2f2; --bs-accordion-btn-bg: var(--surface); --bs-accordion-active-color: #bcdcfa; --bs-accordion-active-bg: #172a40; --bs-accordion-border-color: var(--mmf-border); }
+html[data-theme='dark'] .accordion-button { color: #8cc2f2; }
+html[data-theme='dark'] .accordion-button:not(.collapsed) { color: #bcdcfa; }
+html[data-theme='dark'] .accordion-button::after { filter: brightness(0) invert(0.8); }
+html[data-theme='dark'] .modal-content, html[data-theme='dark'] .offcanvas, html[data-theme='dark'] .dropdown-menu { background: var(--surface); color: var(--ink); border-color: var(--mmf-border); }
+html[data-theme='dark'] .dropdown-item { color: var(--ink); }
+html[data-theme='dark'] .dropdown-item:hover, html[data-theme='dark'] .dropdown-item:focus { background: #1b3452; color: #fff; }
+
+/* Buttons that sit on the dark-blue heroes: white fill, deep-blue text (the dark theme's light-blue text would wash out). */
+html[data-theme='dark']:not(.hc) .mmf-hero .btn-primary, html[data-theme='dark']:not(.hc) .mmf-land-cta .btn-primary { background: #fff; border-color: #fff; color: #0b3358; font-weight: 600; }
+html[data-theme='dark']:not(.hc) .mmf-hero .btn-primary:hover, html[data-theme='dark']:not(.hc) .mmf-land-cta .btn-primary:hover { background: #dcebfa; color: #072742; }
+html[data-theme='dark']:not(.hc) .mmf-hero .btn-primary i, html[data-theme='dark']:not(.hc) .mmf-land-cta .btn-primary i { color: inherit; }
+html[data-theme='dark']:not(.hc) .mmf-header .btn-primary { background: #2f7cc2; border-color: #2f7cc2; color: #fff; font-weight: 600; }
+html[data-theme='dark']:not(.hc) .mmf-header .btn-primary:hover { background: #3a8ad4; border-color: #3a8ad4; color: #fff; }
+/* Welcome facts: translucent tiles on the dark hero. */
+html[data-theme='dark']:not(.hc) .mmf-welcome .facts li { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); color: #e8eef6; }
+html[data-theme='dark']:not(.hc) .mmf-welcome .facts strong { color: #fff; }
+html[data-theme='dark']:not(.hc) .mmf-welcome .facts span { color: #c3d9ec; }
+/* Sign-in brand panel */
+html[data-theme='dark']:not(.hc) .mmf-login-brand { background: linear-gradient(150deg, #07162a 0%, #0b2744 60%, #0e3152 100%); }
+
+html[data-theme='dark'] .mmf-actionbox { background: rgba(239, 123, 112, 0.14); border-color: rgba(239, 123, 112, 0.45); border-left-color: #ef7b70; color: #f7b9b2; }
+html[data-theme='dark'] .mmf-actionbox > i { color: #ef7b70; }
+html.hc .mmf-actionbox { background: transparent; border: 2px solid #000; color: #000; }
+html.hc .mmf-actionbox > i { color: #000; }
+html.hc[data-theme='dark'] .mmf-actionbox { border-color: #fff; color: #fff; }
+html.hc[data-theme='dark'] .mmf-actionbox > i { color: #ffe14d; }
