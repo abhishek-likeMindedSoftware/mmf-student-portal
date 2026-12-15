@@ -337,6 +337,8 @@
  "link.attemptsLeft": "Intentos restantes:",
  "link.classOf": "promoción",
  "link.dob": "Fecha de nacimiento",
+ "link.dobHint": "mm/dd/aaaa (mes/día/año)",
+ "link.dobPicker": "Elegir tu fecha de nacimiento",
  "link.endingIn": "terminado en",
  "link.find": "Buscar mi registro",
  "link.first": "Nombre",

@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import type { FindRecordResponse } from '@shared';
+import { DateInput, type FindRecordResponse, isIsoDate } from '@shared';
 import { useFindRecordMutation, useSupportQuery } from '../../api';
 import { useAuth } from '../../app/hooks';
 import { errorText, FormField, PageHeader, SectionCard } from '../../components';
@@ -12,7 +12,7 @@ import { errorText, FormField, PageHeader, SectionCard } from '../../components'
 const schema = z.object({
   firstName: z.string().trim().min(1, 'Enter your first name.'),
   lastName: z.string().trim().min(1, 'Enter your last name.'),
-  dateOfBirth: z.string().min(1, 'Enter your date of birth.'),
+  dateOfBirth: z.string().min(1, 'Enter your date of birth.').refine(isIsoDate, 'Enter your date of birth as mm/dd/yyyy.'),
   email: z.string().email('Enter a valid email address.'),
 });
 type Values = z.infer<typeof schema>;
@@ -25,7 +25,7 @@ export function FindRecordPage() {
   const [find, { isLoading, error }] = useFindRecordMutation();
   const [result, setResult] = useState<FindRecordResponse | null>(null);
   const support = useSupportQuery(undefined, { skip: result?.result !== 'HelpRequired' }).data;
-  const { register, handleSubmit, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: user?.email ?? '' } });
+  const { register, control, handleSubmit, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { dateOfBirth: '', email: user?.email ?? '' } });
 
   return (
     <div className="mx-auto" style={{ maxWidth: 560 }}>
@@ -54,7 +54,11 @@ export function FindRecordPage() {
               <div className="col-sm-6"><FormField label={t('link.first', 'First name')} error={errors.firstName?.message} required><input className="form-control" autoComplete="given-name" {...register('firstName')} /></FormField></div>
               <div className="col-sm-6"><FormField label={t('link.last', 'Last name')} error={errors.lastName?.message} required><input className="form-control" autoComplete="family-name" {...register('lastName')} /></FormField></div>
             </div>
-            <FormField label={t('link.dob', 'Date of birth')} error={errors.dateOfBirth?.message} required><input className="form-control" type="date" autoComplete="bday" {...register('dateOfBirth')} /></FormField>
+            <Controller control={control} name="dateOfBirth" render={({ field }) => (
+              <FormField label={t('link.dob', 'Date of birth')} hint={t('link.dobHint', 'mm/dd/yyyy')} error={errors.dateOfBirth?.message} required>
+                <DateInput autoComplete="bday" pickerLabel={t('link.dobPicker', 'Choose your date of birth')} value={field.value} onChange={field.onChange} onBlur={field.onBlur} name={field.name} />
+              </FormField>
+            )} />
             <FormField label={t('auth.email', 'Email address')} error={errors.email?.message} required><input className="form-control" type="email" autoComplete="email" {...register('email')} /></FormField>
             <button type="submit" className="btn btn-primary" disabled={isLoading}>{t('link.find', 'Find my record')}</button>
           </form>
