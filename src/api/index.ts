@@ -1,6 +1,7 @@
 export * from './baseApi';
 export * from './apiClient';
 export * from './auth.api';
+export * from './invitations.api';
 export * from './public.api';
 export * from './linking.api';
 export * from './home.api';

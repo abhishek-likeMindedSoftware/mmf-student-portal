@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { LoginPage } from '../features/auth';
+import { InvitePage, LoginPage } from '../features/auth';
 import { ActivityPage } from '../features/activity/ActivityPage';
 import { ChecklistPage } from '../features/checklist';
 import { DocumentsPage } from '../features/documents';
@@ -31,6 +31,7 @@ export const router = createBrowserRouter([
       element: <AuthLayout />,
       children: [
         { path: 'login', element: <LoginPage /> },
+        { path: 'invite', element: <InvitePage /> },
       ],
     }],
   },

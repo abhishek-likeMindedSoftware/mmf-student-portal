@@ -1,9 +1,38 @@
 import { apiClient } from '../../api/apiClient';
 
-/** Open a file through the API client so the bearer token is sent (a plain link would not carry it). */
+interface FileLinkResponse {
+  data: { url: string | null; fileName: string };
+}
+
+function clickLink(href: string, download?: string): void {
+  const a = document.createElement('a');
+  a.href = href;
+  if (download) a.download = download;
+  a.click();
+}
+
+/**
+ * Opens a stored file. The API checks ownership and answers with a short-lived SAS URL, opened in a new tab. With local
+ * storage there is no URL, so the bytes are fetched with the bearer token and saved.
+ */
 export async function openDocument(id: string, fileName: string): Promise<void> {
-  const res = await apiClient.get<Blob>(`/portal/documents/${id}/file`, { responseType: 'blob' });
-  const url = URL.createObjectURL(res.data);
-  const a = document.createElement('a'); a.href = url; a.download = fileName; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  // Opened inside the click, before any await, so the browser does not block it.
+  const tab = window.open('', '_blank');
+  if (tab) tab.opener = null;
+  try {
+    const link = (await apiClient.get<FileLinkResponse>(`/portal/documents/${id}/file-link`)).data.data;
+    if (link.url) {
+      if (tab) tab.location.href = link.url;
+      else clickLink(link.url);
+      return;
+    }
+    tab?.close();
+    const res = await apiClient.get<Blob>(`/portal/documents/${id}/file`, { responseType: 'blob' });
+    const url = URL.createObjectURL(res.data);
+    clickLink(url, fileName);
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  } catch (error) {
+    tab?.close();
+    throw error;
+  }
 }
