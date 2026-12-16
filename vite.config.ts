@@ -16,9 +16,9 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:5101', changeOrigin: true, secure: false },
+      '/api': { target: process.env.API_PROXY_TARGET ?? 'https://localhost:7101', changeOrigin: true, secure: false },
       // The live message channel (SignalR) runs over a WebSocket.
-      '/hubs': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:5101', changeOrigin: true, secure: false, ws: true },
+      '/hubs': { target: process.env.API_PROXY_TARGET ?? 'https://localhost:7101', changeOrigin: true, secure: false, ws: true },
     },
   },
   build: { sourcemap: true },

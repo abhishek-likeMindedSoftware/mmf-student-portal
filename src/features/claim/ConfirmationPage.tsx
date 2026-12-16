@@ -2,8 +2,9 @@ import { DateText } from '@shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { useClaimEmailQuery, useConfirmationQuery } from '../../api';
+import { useClaimEmailQuery, useConfirmationQuery, useGenerateLetterMutation, useLettersQuery } from '../../api';
 import { apiClient } from '../../api/apiClient';
+import { openDocument } from '../documents/openDocument';
 import { CollegeStrip } from './CollegeStrip';
 import { ClaimTracker, ConfirmModal, Markdown, PageHeader, QueryBoundary, SectionCard } from '../../components';
 
@@ -25,8 +26,19 @@ export function ConfirmationPage() {
   const [showEmail, setShowEmail] = useState(false);
   const [downloadError, setDownloadError] = useState(false);
 
+  const [generate] = useGenerateLetterMutation();
+  const letters = useLettersQuery();
+  const receipt = letters.data?.find(l => l.code === 'claim_receipt' && l.subject.endsWith(`(${claimNumber})`));
+
   const download = async () => {
+    setDownloadError(false);
     try {
+      // The published "Claim receipt" template; the built-in one-page receipt when none is published.
+      try {
+        if (!receipt) throw new Error('No published receipt template.');
+        await openDocument(async () => (await generate({ code: receipt.code, sourceId: receipt.sourceId }).unwrap()).id, `claim-receipt-${claimNumber}.pdf`);
+        return;
+      } catch { /* fall back below */ }
       const res = await apiClient.get<Blob>(`/portal/claims/${claimNumber}/receipt`, { responseType: 'blob' });
       const url = URL.createObjectURL(res.data);
       const a = document.createElement('a'); a.href = url; a.download = `claim-receipt-${claimNumber}.pdf`; a.click(); URL.revokeObjectURL(url);

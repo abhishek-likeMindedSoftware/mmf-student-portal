@@ -157,6 +157,7 @@ export interface StudentDocumentDto { id: string; category: DocumentCategory; fi
   uploadedAt: IsoDateTime; source: ActorType; canRemove: boolean; }
 export interface DocumentRequestDto { id: string; requestedBy: string; title: string; instructions: string | null; dueDate: IsoDate | null;
   status: DocumentRequestStatus; returnReason: string | null; uploads: StudentDocumentDto[]; }
+export interface LetterDto { code: string; sourceId: string; title: string; subject: string }
 export interface DocumentsDto { fromDhe: StudentDocumentDto[]; requested: DocumentRequestDto[]; uploads: StudentDocumentDto[];
   rules: { maxMegabytes: number; allowedTypes: string[] }; }
 export interface ThreadSummaryDto { id: string; subject: string; withLabel: string; category: 'Question' | 'General' | 'DocumentRequest';

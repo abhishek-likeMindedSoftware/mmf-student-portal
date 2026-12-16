@@ -1,4 +1,4 @@
-import type { DocumentsDto, NewThreadRequest, NotificationDto, NotificationPreferencesDto, Paged, StudentDocumentDto, TaskDto, ThreadDto, ThreadSummaryDto } from '@shared';
+import type { DocumentsDto, LetterDto, NewThreadRequest, NotificationDto, NotificationPreferencesDto, Paged, StudentDocumentDto, TaskDto, ThreadDto, ThreadSummaryDto } from '@shared';
 import { baseApi } from './baseApi';
 
 export const recordsApi = baseApi.injectEndpoints({
@@ -15,6 +15,11 @@ export const recordsApi = baseApi.injectEndpoints({
       invalidatesTags: ['Documents', 'Tasks', 'NavCounts', 'Activity'],
     }),
     deleteDocument: b.mutation<object, string>({ query: id => ({ url: `/portal/documents/${id}`, method: 'DELETE' }), invalidatesTags: ['Documents', 'Tasks', 'NavCounts'] }),
+
+    letters: b.query<LetterDto[], void>({ query: () => ({ url: '/portal/letters' }), providesTags: ['Documents'] }),
+    generateLetter: b.mutation<StudentDocumentDto, { code: string; sourceId: string }>({
+      query: body => ({ url: '/portal/letters', method: 'POST', body }), invalidatesTags: ['Documents'],
+    }),
 
     threads: b.query<ThreadSummaryDto[], void>({ query: () => ({ url: '/portal/threads' }), providesTags: ['Threads'] }),
     thread: b.query<ThreadDto, string>({ query: id => ({ url: `/portal/threads/${id}` }), providesTags: ['Threads'] }),
@@ -35,6 +40,6 @@ export const recordsApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useTasksQuery, useMarkTaskDoneMutation, useDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useThreadsQuery, useThreadQuery, useNewThreadMutation,
+  useTasksQuery, useMarkTaskDoneMutation, useDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useLettersQuery, useGenerateLetterMutation, useThreadsQuery, useThreadQuery, useNewThreadMutation,
   usePostMessageMutation, useMarkThreadReadMutation, useNotificationsQuery, useMarkNotificationReadMutation, useMarkAllNotificationsReadMutation, useNotificationPrefsQuery, useSaveNotificationPrefsMutation,
 } = recordsApi;

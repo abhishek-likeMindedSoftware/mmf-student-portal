@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useDocumentsQuery } from '../../api';
 import { PageHeader, QueryBoundary, SectionCard } from '../../components';
 import { DocumentList } from './DocumentList';
+import { LettersCard } from './LettersCard';
 import { UploadButton } from './UploadButton';
 
 type Tab = 'requested' | 'uploads' | 'dhe';
@@ -32,7 +33,7 @@ export function DocumentsPage() {
               ))}
             </ul>
             <div role="tabpanel" id={`doc-panel-${tab}`} aria-labelledby={`doc-tab-${tab}`}>
-              {tab === 'dhe' && <SectionCard title={t('docs.fromDhe', 'From DHE')}><DocumentList docs={d.fromDhe} /></SectionCard>}
+              {tab === 'dhe' && <div className="d-grid gap-3"><LettersCard /><SectionCard title={t('docs.fromDhe', 'From DHE')}><DocumentList docs={d.fromDhe} /></SectionCard></div>}
               {tab === 'requested' && <SectionCard title={t('docs.requested', 'Requested by colleges')}>
               {d.requested.length === 0 ? <p className="text-secondary mb-0">{t('docs.noneRequested', 'No colleges have asked for documents.')}</p> : (
                 <ul className="list-group list-group-flush">
