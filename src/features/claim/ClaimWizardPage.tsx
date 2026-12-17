@@ -1,4 +1,4 @@
-import { StatusBadge } from '@shared';
+import { isApiError, StatusBadge } from '@shared';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -67,7 +67,7 @@ function Wizard({ claim }: { claim: ClaimDto }) {
       <Stepper steps={keys.map(titleOf)} current={step} onSelect={n => setStep(n)} />
       <SectionCard accent title={titleOf(key)} footer={<div className="d-flex justify-content-between align-items-center"><SavedIndicator lastSavedAt={savedAt} saving={isLoading} /></div>}>
         {error && <div className="alert alert-danger" role="alert">{errorText(error, t)}</div>}
-        {Panel ? <Panel claim={claim} draft={draft} onChange={patch} /> : <CollegeStep claim={claim} draft={draft} onChange={patch} showErrors={showErrors} />}
+        {Panel ? <Panel claim={claim} draft={draft} onChange={patch} fieldErrors={isApiError(error) ? error.errors : undefined} /> : <CollegeStep claim={claim} draft={draft} onChange={patch} showErrors={showErrors} />}
       </SectionCard>
       <div className="mmf-sticky-bottom p-3 mt-3 d-flex justify-content-between">
         <button type="button" className="btn btn-outline-secondary" disabled={step === 1} onClick={() => void go(step - 1)}>{t('common.back', 'Back')}</button>

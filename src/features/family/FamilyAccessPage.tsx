@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { useGuardiansQuery, useInviteGuardianMutation, useLookupsQuery, useResendInviteMutation, useRevokeGuardianMutation, useUpdateGuardianMutation } from '../../api';
 import { ConfirmModal, EditOffcanvas, errorText, FormField, PageHeader, QueryBoundary, SectionCard } from '../../components';
-import { CopyLink } from './CopyLink';
 
 const schema = z.object({
   firstName: z.string().trim().min(1, 'Enter their first name.').max(60), lastName: z.string().trim().min(1, 'Enter their last name.').max(60),
@@ -16,8 +15,7 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 const PERMS = [['canSeeOffers', 'See my offers'], ['canSeeClaimStatus', 'See my claim status'], ['canGetReminders', 'Get deadline reminders']] as const;
 
-function InviteOffcanvas({ open, onClose, onInvited }: { open: boolean; onClose: () => void; onInvited: (g: GuardianAccessDto) => void }) {
-  const { t } = useTranslation();
+function InviteOffcanvas({ open, onClose, onInvited }: { open: boolean; onClose: () => void; onInvited: (g: GuardianAccessDto) => void }) {  const { t } = useTranslation();
   const relationships = useLookupsQuery().data?.relationships ?? [];
   const [invite, { isLoading, error }] = useInviteGuardianMutation();
   const { register, handleSubmit, reset, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { canSeeOffers: true, canSeeClaimStatus: true, canGetReminders: true } });
@@ -50,14 +48,14 @@ function GuardianCard({ g, onLink }: { g: GuardianAccessDto; onLink: (g: Guardia
     <SectionCard>
       <div className="d-flex flex-wrap justify-content-between gap-2 mb-3">
         <div><div className="fw-semibold">{g.guardianName ?? g.inviteEmail}</div><div className="small text-secondary">{g.relationshipCode} · {g.inviteEmail}</div><div className="small text-secondary">{t('family.invited', 'Invited')} <DateText value={g.invitedAt} format="date" /></div>
-          <div className="small text-secondary">{g.lastOpenedAt ? <>{t('family.opened', 'Last opened')} <DateText value={g.lastOpenedAt} /></> : t('family.notOpened', 'Has not opened the link yet')}{g.expiresAt && g.status !== 'Revoked' && <> · {t('family.expires', 'Link expires')} <DateText value={g.expiresAt} format="date" /></>}</div></div>
+          <div className="small text-secondary">{g.lastOpenedAt ? <>{t('family.opened', 'Last opened')} <DateText value={g.lastOpenedAt} /></> : t('family.notOpened', 'Has not opened the email yet')}{g.expiresAt && g.status !== 'Revoked' && <> · {t('family.expires', 'Invite expires')} <DateText value={g.expiresAt} format="date" /></>}</div></div>
         <StatusBadge status={g.status} />
       </div>
       {PERMS.map(([k, l]) => (
         <div className="form-check form-switch" key={k}><input className="form-check-input" type="checkbox" role="switch" id={`${g.id}-${k}`} checked={g[k]} onChange={e => setPerm(k, e.target.checked)} /><label className="form-check-label" htmlFor={`${g.id}-${k}`}>{t(`family.${k}`, l)}</label></div>
       ))}
       <div className="d-flex gap-2 mt-3">
-        {g.status !== 'Revoked' && <button type="button" className="btn btn-sm btn-outline-primary" disabled={resending.isLoading} onClick={async () => onLink(await resend(g.id).unwrap())}>{t('family.resend', 'Get a new link')}</button>}
+        {g.status !== 'Revoked' && <button type="button" className="btn btn-sm btn-outline-primary" disabled={resending.isLoading} onClick={async () => onLink(await resend(g.id).unwrap())}>{t('family.resend', 'Resend email')}</button>}
         {g.status !== 'Revoked' && <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setConfirm(true)}>{t('family.remove', 'Remove')}</button>}
       </div>
       <ConfirmModal open={confirm} danger busy={revoking.isLoading} title={t('family.removeTitle', 'Remove access?')} confirmLabel={t('family.remove', 'Remove')} onCancel={() => setConfirm(false)} onConfirm={() => void revoke(g.id).unwrap().then(() => setConfirm(false))}>
@@ -76,7 +74,12 @@ export function FamilyAccessPage() {
     <>
       <PageHeader title={t('nav.family', 'Family Access')} subtitle={t('family.subtitle', 'Choose who in your family can see your plan. You decide what they see.')}
         actions={<button type="button" className="btn btn-primary" onClick={() => setInviting(true)}><i className="bi bi-person-plus me-2" aria-hidden="true" />{t('family.invite', 'Invite a parent or guardian')}</button>} />
-      {shown?.link && <CopyLink link={shown.link} title={t('family.linkFor', 'Link for {{who}}', { who: shown.guardianName ?? shown.inviteEmail })} onClose={() => setShown(null)} />}
+      {shown && (
+        <div className="alert alert-success d-flex justify-content-between gap-2" role="status">
+          <span>{t('family.emailed', 'We emailed an invitation to {{email}}.', { email: shown.inviteEmail })}</span>
+          <button type="button" className="btn-close" aria-label={t('common.close', 'Close')} onClick={() => setShown(null)} />
+        </div>
+      )}
       <QueryBoundary query={q} lines={4}>
         {list => list.length === 0 ? <EmptyState icon="people" message={t('family.none', 'No one has access yet.')} /> : <div className="row g-3">{list.map(g => <div className="col-md-6" key={g.id}><GuardianCard g={g} onLink={setShown} /></div>)}</div>}
       </QueryBoundary>

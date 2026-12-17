@@ -7,7 +7,11 @@ import { FormField, Markdown, QueryBoundary } from '../../components';
 import { ProfileFields } from '../profile';
 import type { ClaimDraft } from './steps';
 
-interface Props { claim: ClaimDto; draft: ClaimDraft; onChange: (patch: Partial<ClaimDraft>) => void }
+interface Props { claim: ClaimDto; draft: ClaimDraft; onChange: (patch: Partial<ClaimDraft>) => void; /** Field messages from the API (`VALIDATION_FAILED`), keyed by field name. */ fieldErrors?: Record<string, string[]> }
+
+/** The first API message for a field; the API may send the key in either case. */
+const fieldError = (errors: Props['fieldErrors'], field: string) =>
+  Object.entries(errors ?? {}).find(([k]) => k.toLowerCase() === field.toLowerCase())?.[1]?.[0];
 
 export function Step1Profile({ draft, onChange }: Props) {
   const { t } = useTranslation();
@@ -83,7 +87,7 @@ export function Step4Contact({ draft, onChange }: Props) {
   );
 }
 
-export function Step5Consent({ claim, draft, onChange }: Props) {
+export function Step5Consent({ claim, draft, onChange, fieldErrors }: Props) {
   const { t } = useTranslation();
   const toggle = (list: 'acknowledgments' | 'consents', code: string) => onChange({ [list]: draft[list].includes(code) ? draft[list].filter(c => c !== code) : [...draft[list], code] });
   const item = (list: 'acknowledgments' | 'consents', i: ClaimDto['acknowledgments'][number]) => (
@@ -99,7 +103,7 @@ export function Step5Consent({ claim, draft, onChange }: Props) {
       <h3 className="fs-6 fw-semibold mt-4">{t('claim.consent', 'Your consent')}</h3>
       {claim.consents.map(i => item('consents', i))}
       <h3 className="fs-6 fw-semibold mt-4">{t('claim.sign', 'Sign with your name')}</h3>
-      <FormField label={t('claim.typedName', 'Type your full legal name')} required>
+      <FormField label={t('claim.typedName', 'Type your full legal name')} required error={fieldError(fieldErrors, 'typedName')}>
         <input className="form-control" autoComplete="name" value={draft.typedName} onChange={e => onChange({ typedName: e.target.value })} />
       </FormField>
       <p className="small text-secondary">{t('claim.signDate', 'Date')}: <time dateTime={new Date().toISOString()}>{new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time></p>
