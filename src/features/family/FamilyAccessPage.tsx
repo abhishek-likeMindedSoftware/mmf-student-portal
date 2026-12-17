@@ -46,7 +46,7 @@ function GuardianCard({ g, onLink }: { g: GuardianAccessDto; onLink: (g: Guardia
   const setPerm = (k: (typeof PERMS)[number][0], v: boolean) => void update({ id: g.id, canSeeOffers: g.canSeeOffers, canSeeClaimStatus: g.canSeeClaimStatus, canGetReminders: g.canGetReminders, [k]: v });
   return (
     <SectionCard>
-      <div className="d-flex flex-wrap justify-content-between gap-2 mb-3">
+      <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
         <div><div className="fw-semibold">{g.guardianName ?? g.inviteEmail}</div><div className="small text-secondary">{g.relationshipCode} · {g.inviteEmail}</div><div className="small text-secondary">{t('family.invited', 'Invited')} <DateText value={g.invitedAt} format="date" /></div>
           <div className="small text-secondary">{g.lastOpenedAt ? <>{t('family.opened', 'Last opened')} <DateText value={g.lastOpenedAt} /></> : t('family.notOpened', 'Has not opened the email yet')}{g.expiresAt && g.status !== 'Revoked' && <> · {t('family.expires', 'Invite expires')} <DateText value={g.expiresAt} format="date" /></>}</div></div>
         <StatusBadge status={g.status} />

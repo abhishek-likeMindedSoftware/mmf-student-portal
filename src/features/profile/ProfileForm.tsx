@@ -4,7 +4,7 @@ import type { ClaimFormEvaluationDto, FormSectionDto, FormValue } from '@shared'
 import { useEvaluateProfileFormMutation, useProfileFormQuery, useSaveProfileFormMutation } from '../../api';
 import { errorText, SectionCard } from '../../components';
 import { ServerForm, type FormValues } from '../../components/ServerForm';
-import { storedValues } from '../claim/CollegeStep';
+import { storedValues } from '../claim/storedValues';
 
 /** Facts from the school record already show above, with their own edit and correction buttons; this form only asks the rest. */
 function withoutRecordFacts(sections: FormSectionDto[]): FormSectionDto[] {

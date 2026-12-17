@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGenerateLetterMutation, useLettersQuery } from '../../api';
 import { SectionCard } from '../../components';
-import { openDocument } from './openDocument';
+import { useDocumentViewer } from './useDocumentViewer';
 
 /** The letters the student can create now, each a PDF from a published document template. */
 export function LettersCard() {
@@ -10,12 +10,14 @@ export function LettersCard() {
   const { data } = useLettersQuery(undefined, { refetchOnMountOrArgChange: true });
   const [generate, { isLoading }] = useGenerateLetterMutation();
   const [failed, setFailed] = useState(false);
+  const { view, viewer } = useDocumentViewer();
   if (!data || data.length === 0) return null;
 
   const create = async (code: string, sourceId: string, title: string) => {
     setFailed(false);
     try {
-      await openDocument(async () => (await generate({ code, sourceId }).unwrap()).id, `${title}.pdf`);
+      const letter = await generate({ code, sourceId }).unwrap();
+      await view(letter.id, `${title}.pdf`, 'application/pdf');
     } catch {
       setFailed(true);
     }
@@ -37,6 +39,7 @@ export function LettersCard() {
         ))}
       </ul>
       <div className="text-danger small" role="alert" aria-live="polite">{failed && t('errors.SERVER_ERROR', 'Something went wrong. Please try again.')}</div>
+      {viewer}
     </SectionCard>
   );
 }

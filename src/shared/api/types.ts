@@ -174,13 +174,15 @@ export interface NotificationPreferencesDto { items: { type: NotificationType; i
 export interface GuardianAccessDto { id: string; inviteEmail: string; guardianName: string | null; relationshipCode: string; status: GuardianAccessStatus;
   canSeeOffers: boolean; canSeeClaimStatus: boolean; canGetReminders: boolean; invitedAt: IsoDateTime | null; expiresAt: IsoDateTime | null; lastOpenedAt: IsoDateTime | null; }
 export interface InviteGuardianRequest { firstName: string; lastName: string; inviteEmail: string; relationshipCode: string; canSeeOffers: boolean; canSeeClaimStatus: boolean; canGetReminders: boolean; }
+/** For a student with no guardian yet: add one and ask for consent to this claim in one step (one combined email). */
+export interface InviteAndAskConsentRequest { firstName: string; lastName: string; inviteEmail: string; relationshipCode: string; }
 export interface UpdateGuardianPermissionsRequest { canSeeOffers: boolean; canSeeClaimStatus: boolean; canGetReminders: boolean; }
 export type ConsentRequestStatus = 'Requested' | 'Granted' | 'Declined' | 'Expired' | 'Cancelled';
 export interface ConsentRequestDto { id: string; claimNumber: string; guardianAccessId: string; guardianName: string; status: ConsentRequestStatus;
   requestedAt: IsoDateTime; expiresAt: IsoDateTime; respondedAt: IsoDateTime | null; }
 
 // ---------- family view (guardian side: a secure link, no account) ----------
-export interface FamilySessionDto { studentId: string; studentFirstName: string; guardianName: string; relationshipCode: string; consentClaimNumber: string | null; }
+export interface FamilySessionDto { studentId: string; studentFirstName: string; guardianName: string; relationshipCode: string; consentClaimNumber: string | null; justRegistered: boolean; }
 export interface FamilyStudentDto { studentId: string; displayName: string; canSeeOffers: boolean; canSeeClaimStatus: boolean; canGetReminders: boolean; }
 export interface FamilyPlanDto { student: FamilyStudentDto; term: TermDto; daysLeft: number;
   offers: OfferCardDto[] | null;                   // null when canSeeOffers is false

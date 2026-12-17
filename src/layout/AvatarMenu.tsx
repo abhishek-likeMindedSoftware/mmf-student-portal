@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useDemoLoginMutation, useDemoPersonasQuery, useLogoutMutation } from '../api';
 import { landingPathFor, useAuth } from '../app/hooks';
 import { Menu } from '../components/Menu';
+import { env } from '../config/env';
 
-const DEMO = import.meta.env.VITE_DEMO === 'true';
+const DEMO = env.demo;
 
 export function AvatarMenu() {
   const { t } = useTranslation();

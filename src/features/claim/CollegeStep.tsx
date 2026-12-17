@@ -1,21 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ClaimDto, ClaimFormEvaluationDto, FormSectionDto, FormValue } from '@shared';
+import type { ClaimDto, ClaimFormEvaluationDto } from '@shared';
 import { useClaimFormQuery, useEvaluateClaimFormMutation } from '../../api';
 import { QueryBoundary } from '../../components';
 import { ServerForm, type FormValues } from '../../components/ServerForm';
+import { storedValues } from './storedValues';
 import type { ClaimDraft } from './steps';
-
-/** The answers already saved, by question key, so the step opens with what the student typed before. */
-export function storedValues(sections: FormSectionDto[]): FormValues {
-  const values: FormValues = {};
-  const visit = (s: FormSectionDto) => {
-    s.questions.forEach(q => { if (q.value !== undefined && q.value !== null) values[q.valueKey] = q.value as FormValue; });
-    s.subSections.forEach(visit);
-  };
-  sections.forEach(visit);
-  return values;
-}
 
 interface Props { claim: ClaimDto; draft: ClaimDraft; onChange: (patch: Partial<ClaimDraft>) => void; showErrors: boolean }
 

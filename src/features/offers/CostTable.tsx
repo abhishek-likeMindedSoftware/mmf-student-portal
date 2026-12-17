@@ -9,7 +9,7 @@ export function CostTable({ costs, aid }: { costs: OfferCostDto; aid: AidItemDto
     [t('cost.meals', 'Meals'), costs.meals], [t('cost.books', 'Books and supplies'), costs.booksAndSupplies], [t('cost.transport', 'Transportation'), costs.transportation], [t('cost.personal', 'Personal expenses'), costs.personal],
   ];
   return (
-    <table className="table align-middle mb-0">
+    <div className="table-responsive"><table className="table align-middle mb-0">
       <caption className="visually-hidden">{t('cost.caption', 'Estimated yearly cost and grants')}</caption>
       <thead><tr><th scope="col">{t('cost.item', 'Item')}</th><th scope="col" className="text-end">{t('cost.amount', 'Per year')}</th></tr></thead>
       <tbody>
@@ -19,6 +19,6 @@ export function CostTable({ costs, aid }: { costs: OfferCostDto; aid: AidItemDto
         <tr className="table-light"><th scope="row">{t('cost.grants', 'Total grants')}</th><td className="text-end fw-semibold">−<MoneyText amount={costs.totalGrants} label="estimate" /></td></tr>
         <tr className="table-primary"><th scope="row">{t('cost.net', 'Estimated net cost')}</th><td className="text-end fw-bold fs-5"><MoneyText amount={costs.estimatedNetCost} label={costs.isSampleFigure ? 'sample figure' : 'estimate'} /></td></tr>
       </tbody>
-    </table>
+    </table></div>
   );
 }

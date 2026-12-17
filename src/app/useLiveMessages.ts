@@ -3,8 +3,9 @@ import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { baseApi } from '../api/baseApi';
 import { tokenStore } from '../shared/auth/tokenStore';
+import { env } from '../config/env';
 
-const HUB_URL = `${(import.meta.env.VITE_HUB_BASE_URL as string | undefined) ?? ''}/hubs/messages`;
+const HUB_URL = `${env.hubBaseUrl}/hubs/messages`;
 
 /**
  * Keeps the Messages page, the menu badges and the notifications fresh without a reload: the server only says "a conversation changed"

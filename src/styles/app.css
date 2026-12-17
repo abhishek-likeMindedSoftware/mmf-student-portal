@@ -19,9 +19,9 @@
 .mmf-body { flex: 1; display: flex; align-items: stretch; min-width: 0; }
 .mmf-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .mmf-main { flex: 1; min-width: 0; outline: none; }
-.mmf-page { padding: 28px 36px 56px; max-width: 1280px; margin: 0 auto; }
-.mmf-simple .mmf-page { max-width: 1280px; }
-.mmf-narrow .mmf-page { max-width: 640px; }
+.mmf-page { padding: 28px 36px 56px; }
+.mmf-simple .mmf-page { max-width: none; }
+.mmf-narrow .mmf-page { max-width: none; }
 .mmf-main:focus { outline: none; }
 @media (max-width: 767.98px) { .mmf-page { padding: 16px 14px 100px; } .mmf-header { padding: 0 12px; } }
 
@@ -105,7 +105,7 @@
 .mmf-land-hero { border-radius: 0; padding: 72px 0 136px; box-shadow: none; }
 .mmf-land-hero h1 { font-size: 2.9rem; line-height: 1.12; max-width: 18ch; letter-spacing: -0.02em; font-weight: 700; }
 .mmf-land-hero .lead { font-size: 1.125rem; color: #d9e8f5; max-width: 54ch; margin-top: 16px; }
-.mmf-wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.mmf-wrap { width: 100%; max-width: none; margin: 0 auto; padding: 0 clamp(24px, 4vw, 64px); }
 .mmf-section { padding: 52px 0; }
 .mmf-section.alt { background: var(--surface); border-top: 1px solid var(--mmf-border); border-bottom: 1px solid var(--mmf-border); }
 .mmf-section h2.title { font-size: 1.5rem; margin-bottom: 18px; }
@@ -629,7 +629,7 @@ html[data-theme='dark'] .mmf-demobtn { background: #2b3b4f; }
 /* Pages without a sidebar (family view, record linking): the header, the page and the footer share one 1280px column, so their edges line up. */
 .mmf-app-simple .mmf-header { padding-inline: max(20px, calc((100% - 1280px) / 2 + 24px)); }
 .mmf-app-simple .mmf-page { padding-inline: 24px; }
-.mmf-app-simple .mmf-footer-in { max-width: 1280px; padding-inline: 24px; }
+.mmf-app-simple .mmf-footer-in { max-width: none; padding-inline: 24px; }
 @media (max-width: 767.98px) { .mmf-app-simple .mmf-header { padding-inline: 12px; } .mmf-app-simple .mmf-page { padding-inline: 14px; } }
 
 /* Phones: the header has the Demo button, language, display settings, notifications and account, so the logo gives up its second line and may shrink */
@@ -715,3 +715,21 @@ html[data-theme='dark'] .mmf-demobtn { background: #2b3b4f; }
 
 /* The header menus are not Bootstrap's own dropdowns (no popper), so "align to the right edge" has to be said here; on a phone they never grow past the screen. */
 .dropdown-menu.dropdown-menu-end:not([data-bs-popper]) { right: 0; left: auto; max-width: calc(100vw - 24px); }
+
+/* Responsive safety net: nothing may force sideways scroll on small screens */
+img, svg, video, canvas { max-width: 100%; }
+.mmf-page, .mmf-page .card, .mmf-page .row > * { min-width: 0; overflow-wrap: anywhere; }
+.mmf-page .table-responsive, .mmf-page .mmf-cmp-wrap { max-width: 100%; }
+@media (max-width: 575.98px) {
+  .mmf-land-stats { grid-template-columns: 1fr 1fr; }
+  .mmf-wrap { padding: 0 14px; }
+  .mmf-page .btn-toolbar, .mmf-page .d-flex.gap-2 { flex-wrap: wrap; }
+}
+
+/* Skype-style list and chat: round avatars, search box, tighter list. */
+.mmf-chat-search { position: relative; }
+.mmf-chat-search > .bi { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--mmf-muted); pointer-events: none; }
+.mmf-chat-search .form-control { padding-left: 2.25rem; border-radius: 999px; }
+.mmf-threads .mmf-avatar, .mmf-chat-head .mmf-avatar { border-radius: 50%; }
+.mmf-threads { max-height: 60vh; overflow-y: auto; }
+.mmf-threads a { padding: 10px 12px; }

@@ -7,8 +7,8 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import 'leaflet/dist/leaflet.css';
 import '@shared/theme/theme.css';
-import './app/app.css';
-import './app/modes.css';
+import './styles/app.css';
+import './styles/modes.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 

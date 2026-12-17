@@ -2,6 +2,7 @@ import { signedIn, signedOut, tokenStore, type ApiResponse, type LoginResponse }
 import axios from 'axios';
 import { useEffect, type ReactNode } from 'react';
 import { BrandLockup } from '@shared';
+import { env } from '../config/env';
 import { SESSION_EXPIRED_EVENT } from '../api';
 import { useAppDispatch, useAppSelector } from './hooks';
 
@@ -14,7 +15,7 @@ export function SessionBootstrap({ children }: { children: ReactNode }) {
     let cancelled = false;
     // A staff preview link carries its own token and never refreshes.
     if (window.location.pathname === '/preview') { dispatch(signedOut()); return; }
-    axios.post<ApiResponse<LoginResponse>>(`${import.meta.env.VITE_API_BASE_URL ?? '/api'}/auth/refresh`, null, { withCredentials: true })
+    axios.post<ApiResponse<LoginResponse>>(`${env.apiBaseUrl}/auth/refresh`, null, { withCredentials: true })
       .then(r => { if (cancelled) return; const data = r.data.data!; tokenStore.set(data.accessToken); dispatch(signedIn(data.user)); })
       .catch(() => { if (!cancelled) dispatch(signedOut()); });
     return () => { cancelled = true; };

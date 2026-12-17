@@ -1,7 +1,7 @@
 import { DateText } from '@shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useConsentQuery, useDeclineConsentMutation, useGiveConsentMutation } from '../../api';
 import { errorText, Markdown, PageHeader, QueryBoundary, SectionCard } from '../../components';
 
@@ -9,6 +9,7 @@ import { errorText, Markdown, PageHeader, QueryBoundary, SectionCard } from '../
 export function ConsentPage() {
   const { t } = useTranslation();
   const { claimNumber = '' } = useParams();
+  const welcome = (useLocation().state as { welcome?: { guardianName: string; studentFirstName: string } } | null)?.welcome;
   const q = useConsentQuery(claimNumber);
   const [give, giving] = useGiveConsentMutation();
   const [decline, declining] = useDeclineConsentMutation();
@@ -19,6 +20,12 @@ export function ConsentPage() {
   return (
     <div className="mx-auto" style={{ maxWidth: 640 }}>
       <PageHeader title={t('consent.title', 'Parent or guardian consent')} breadcrumbs={[{ label: t('family.title', 'Family view'), to: '/family' }, { label: t('consent.title', 'Parent or guardian consent') }]} />
+      {welcome && (
+        <div className="alert alert-success d-flex gap-2" role="status">
+          <i className="bi bi-person-check-fill" aria-hidden="true" />
+          <div><strong>{t('consent.welcomeTitle', 'Welcome, {{name}}. You are registered.', { name: welcome.guardianName })}</strong><br />{t('consent.welcomeBody', '{{student}} added you as a parent or guardian. Read the request below and give or decline consent. You can follow {{student}}’s plan afterwards.', { student: welcome.studentFirstName })}</div>
+        </div>
+      )}
       <QueryBoundary query={q}>
         {c => (
           <SectionCard accent>

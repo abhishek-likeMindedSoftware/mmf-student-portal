@@ -86,6 +86,7 @@ export function MessagesPage() {
   const nav = useNavigate();
   const q = useThreadsQuery();
   const [composing, setComposing] = useState(false);
+  const [search, setSearch] = useState('');
   useEffect(() => {
     if (!id && q.data?.length && window.matchMedia('(min-width: 992px)').matches) nav(`/portal/messages/${q.data[0].id}`, { replace: true });
   }, [id, q.data, nav]);
@@ -94,9 +95,18 @@ export function MessagesPage() {
       <PageHeader title={t('nav.messages', 'Messages')} subtitle={t('msg.sub', 'Ask DHE or a college a question. Replies show here and in your notifications.')}
         actions={<button type="button" className="btn btn-primary" onClick={() => setComposing(true)}><i className="bi bi-pencil-square me-2" aria-hidden="true" />{t('msg.new', 'New message')}</button>} />
       <div className="row g-3">
-        <div className={`col-lg-4 ${id ? 'd-none d-lg-block' : ''}`}>
+        <div className={`col-lg-4 col-xl-3 ${id ? 'd-none d-lg-block' : ''}`}>
           <QueryBoundary query={q} lines={4}>
-            {threads => threads.length === 0 ? <EmptyState icon="chat-dots" message={t('msg.none', 'No messages yet. Ask a college a question from its offer page.')} /> : (
+            {all => all.length === 0 ? <EmptyState icon="chat-dots" message={t('msg.none', 'No messages yet. Ask a college a question from its offer page.')} /> : (() => {
+              const needle = search.trim().toLowerCase();
+              const threads = needle ? all.filter(th => `${th.subject} ${th.withLabel}`.toLowerCase().includes(needle)) : all;
+              return (<>
+              <div className="mmf-chat-search mb-2">
+                <i className="bi bi-search" aria-hidden="true" />
+                <label htmlFor="thread-search" className="visually-hidden">{t('msg.search', 'Search conversations')}</label>
+                <input id="thread-search" type="search" className="form-control" placeholder={t('msg.search', 'Search conversations')} value={search} onChange={e => setSearch(e.target.value)} />
+              </div>
+              {threads.length === 0 && <p className="text-secondary" aria-live="polite">{t('msg.noMatch', 'No conversations match your search.')}</p>}
               <ul className="mmf-threads">
                 {threads.map(th => (
                   <li key={th.id}>
@@ -110,11 +120,11 @@ export function MessagesPage() {
                     </Link>
                   </li>
                 ))}
-              </ul>
-            )}
+              </ul></>);
+            })()}
           </QueryBoundary>
         </div>
-        <div className={`col-lg-8 ${id ? '' : 'd-none d-lg-block'}`}>
+        <div className={`col-lg-8 col-xl-9 ${id ? '' : 'd-none d-lg-block'}`}>
           {id ? <><Link to="/portal/messages" className="d-lg-none d-inline-block mb-2"><i className="bi bi-arrow-left me-1" aria-hidden="true" />{t('common.back', 'Back')}</Link><ThreadView id={id} /></> : <EmptyState icon="chat-left-text" message={t('msg.pick', 'Choose a conversation.')} />}
         </div>
       </div>

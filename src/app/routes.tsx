@@ -18,7 +18,7 @@ import { ComparePage, MyOffersPage, OfferDetailPage } from '../features/offers';
 import { ProfilePage } from '../features/profile';
 import { PrioritiesPage, WelcomeLayout, WelcomePage, WelcomeProfilePage } from '../features/welcome';
 import { AuthLayout, PortalLayout, SimpleLayout } from '../layout';
-import { PublicOnly, RequireLinkedForDone, RequireLinkedStudent, RequireUnlinkedStudent } from './guards';
+import { PublicOnly, RequireLinkedForDone, RequireLinkedStudent, RequireUnlinkedStudent } from '../auth/guards';
 import { NotFoundPage } from './NotFoundPage';
 import { RouteError } from './RouteError';
 

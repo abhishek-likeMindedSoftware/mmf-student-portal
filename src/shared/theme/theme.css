@@ -245,7 +245,7 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .mmf-banner-panel i { color: #fff; font-size: 1.1rem; margin-top: 1px; }
 
 .mmf-footer { background: var(--footer-bg); border-top: 1px solid #ddd; color: #212529; margin-top: auto; }
-.mmf-footer-in { padding: 30px 36px 22px; max-width: 1400px; margin: 0 auto; }
+.mmf-footer-in { padding: 30px 36px 22px; max-width: none; }
 .mmf-footer-top { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; padding-bottom: 22px; }
 .mmf-footer-brand { display: flex; align-items: center; gap: 14px; margin-right: auto; }
 .mmf-footer-brand strong { display: block; font-size: 1.05rem; line-height: 1.2; color: #212529; }

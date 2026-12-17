@@ -4,6 +4,8 @@ import { useCallback } from 'react';
 import { useDispatch, useSelector, type TypedUseSelectorHook } from 'react-redux';
 import { authApi, baseApi } from '../api';
 import type { AppDispatch, RootState } from './store';
+import { env } from '../config/env';
+import { paths } from './paths';
 
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
@@ -11,12 +13,12 @@ export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 /** Where a signed-in user lands (plan 7.3). */
 export function landingPathFor(me: MeDto): string {
   const isStudent = me.roles.includes('Student');
-  if (me.roles.includes('Guardian') && !isStudent) return '/family';
+  if (me.roles.includes('Guardian') && !isStudent) return paths.family;
   const s = me.student;
-  if (!s || s.linkStatus === 'NotLinked') return '/link';
-  if (s.linkStatus === 'Locked') return '/link/locked';
-  if (!s.onboardingCompleted && !s.onboardingSkipped) return '/portal/welcome';
-  return '/portal';
+  if (!s || s.linkStatus === 'NotLinked') return paths.link;
+  if (s.linkStatus === 'Locked') return paths.linkLocked;
+  if (!s.onboardingCompleted && !s.onboardingSkipped) return paths.welcome;
+  return paths.portal;
 }
 
 export const isLinked = (me: MeDto | null): boolean => me?.student?.linkStatus === 'LinkedByVerification' || me?.student?.linkStatus === 'LinkedByDhe';
@@ -28,7 +30,7 @@ export function useAuth() {
   const refreshMe = useCallback(async (): Promise<MeDto | null> => {
     // The linking result lives in the token (student id), so take a fresh token with the refresh cookie first.
     try {
-      const t = await axios.post<ApiResponse<LoginResponse>>(`${import.meta.env.VITE_API_BASE_URL ?? '/api'}/auth/refresh`, null, { withCredentials: true });
+      const t = await axios.post<ApiResponse<LoginResponse>>(`${env.apiBaseUrl}/auth/refresh`, null, { withCredentials: true });
       const data = t.data.data;
       if (data) { tokenStore.set(data.accessToken); dispatch(baseApi.util.invalidateTags(['Me'])); dispatch(signedIn(data.user)); return data.user; }
     } catch { /* fall back to asking /auth/me with the current token */ }

@@ -15,7 +15,7 @@ export function OpenLinkPage() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    void open(token).unwrap().then(s => nav(s.consentClaimNumber ? `/family/consent/${s.consentClaimNumber}` : '/family', { replace: true })).catch(() => undefined);
+    void open(token).unwrap().then(s => nav(s.consentClaimNumber ? `/family/consent/${s.consentClaimNumber}` : '/family', { replace: true, state: s.justRegistered ? { welcome: { guardianName: s.guardianName, studentFirstName: s.studentFirstName } } : undefined })).catch(() => undefined);
   }, [token, open, nav]);
 
   return (

@@ -22,7 +22,11 @@ export function LoginPage() {
       <form onSubmit={e => void submit(e)} noValidate>
         {error && <div className="alert alert-danger" role="alert">{errorText(error, t)}</div>}
         <FormField label={t('auth.email', 'Email address')} error={errors.userNameOrEmail?.message} required>
-          <input className="form-control form-control-lg" type="text" inputMode="email" autoComplete="username" autoFocus {...register('userNameOrEmail')} />
+          <input className="form-control form-control-lg" type="text" inputMode="email" autoComplete="username"
+            // The sign-in page has one task, so the first field takes focus on open.
+            // eslint-disable-next-line jsx-a11y/no-autofocus
+            autoFocus
+            {...register('userNameOrEmail')} />
         </FormField>
         <FormField label={t('auth.password', 'Password')} error={errors.password?.message} required>
           <input className="form-control form-control-lg" type="password" autoComplete="current-password" {...register('password')} />

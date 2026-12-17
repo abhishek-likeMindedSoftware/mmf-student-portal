@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { isLinked, landingPathFor, useAuth } from './hooks';
-import { useLiveMessages } from './useLiveMessages';
+import { isLinked, landingPathFor, useAuth } from '../app/hooks';
+import { useLiveMessages } from '../app/useLiveMessages';
+import { paths } from '../app/paths';
 
 /** Route guards (plan 7.2). Each one renders its children (`<Outlet />`) or redirects; none of them fetch. */
 
@@ -12,14 +13,14 @@ export function PublicOnly() {
   // Go back to the page that sent them to sign in, but only when they are allowed there.
   const from = (state as { from?: string } | null)?.from;
   const landing = landingPathFor(user);
-  const canReturn = from && (landing === '/portal' || landing === '/portal/welcome' ? from.startsWith('/portal') : from.startsWith(landing));
+  const canReturn = from && (landing === paths.portal || landing === paths.welcome ? from.startsWith(paths.portal) : from.startsWith(landing));
   return <Navigate to={canReturn ? from : landing} replace />;
 }
 
 function useSignedIn(role: 'Student' | 'Guardian') {
   const { user } = useAuth();
   const { pathname, search } = useLocation();
-  if (!user) return { redirect: <Navigate to="/login" replace state={{ from: pathname + search }} />, user: null };
+  if (!user) return { redirect: <Navigate to={paths.login} replace state={{ from: pathname + search }} />, user: null };
   if (!user.roles.includes(role)) return { redirect: <Navigate to={landingPathFor(user)} replace />, user: null };
   return { redirect: null, user };
 }
@@ -28,7 +29,7 @@ function useSignedIn(role: 'Student' | 'Guardian') {
 export function RequireUnlinkedStudent() {
   const { redirect, user } = useSignedIn('Student');
   if (redirect) return redirect;
-  if (isLinked(user)) return <Navigate to="/link/done" replace />;
+  if (isLinked(user)) return <Navigate to={paths.linkDone} replace />;
   return <Outlet />;
 }
 

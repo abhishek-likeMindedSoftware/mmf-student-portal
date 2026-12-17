@@ -1,11 +1,11 @@
-import type { ConsentDto, ConsentRequestDto, FamilyPlanDto, FamilySessionDto, FamilyStudentDto, GiveConsentRequest, GuardianAccessDto, InviteGuardianRequest, UpdateGuardianPermissionsRequest } from '@shared';
+import type { ConsentDto, ConsentRequestDto, FamilyPlanDto, FamilySessionDto, FamilyStudentDto, GiveConsentRequest, GuardianAccessDto, InviteAndAskConsentRequest, InviteGuardianRequest, UpdateGuardianPermissionsRequest } from '@shared';
 import { baseApi } from './baseApi';
 
 export const familyApi = baseApi.injectEndpoints({
   endpoints: b => ({
     // Student side
     guardians: b.query<GuardianAccessDto[], void>({ query: () => ({ url: '/portal/guardians' }), providesTags: ['Guardians'] }),
-    inviteGuardian: b.mutation<GuardianAccessDto, InviteGuardianRequest>({ query: body => ({ url: '/portal/guardians', method: 'POST', body }), invalidatesTags: ['Guardians', 'Tasks'] }),
+    inviteGuardian: b.mutation<GuardianAccessDto, InviteGuardianRequest>({ query: body => ({ url: '/portal/guardians', method: 'POST', body }), invalidatesTags: ['Guardians', 'Tasks', 'Home', 'NavCounts'] }),
     updateGuardian: b.mutation<GuardianAccessDto, { id: string } & UpdateGuardianPermissionsRequest>({
       query: ({ id, ...body }) => ({ url: `/portal/guardians/${id}`, method: 'PUT', body }), invalidatesTags: ['Guardians'],
     }),
@@ -15,6 +15,11 @@ export const familyApi = baseApi.injectEndpoints({
     askConsent: b.mutation<ConsentRequestDto, { claimNumber: string; guardianAccessId: string }>({
       query: ({ claimNumber, guardianAccessId }) => ({ url: `/portal/claims/${claimNumber}/consent-requests`, method: 'POST', body: { guardianAccessId } }),
       invalidatesTags: ['Claim', 'Home'],
+    }),
+    /** Add a guardian and ask them to consent to one claim; they get one combined email (register, then consent). */
+    inviteAndAskConsent: b.mutation<ConsentRequestDto, { claimNumber: string } & InviteAndAskConsentRequest>({
+      query: ({ claimNumber, ...body }) => ({ url: `/portal/claims/${claimNumber}/guardian-consent`, method: 'POST', body }),
+      invalidatesTags: ['Claim', 'Home', 'Guardians', 'Tasks'],
     }),
     // Guardian side: every call uses the HttpOnly session cookie the secure link started.
     openFamilyLink: b.mutation<FamilySessionDto, string>({ query: token => ({ url: '/family/open', method: 'POST', body: { token } }), invalidatesTags: ['Family'] }),
@@ -33,6 +38,6 @@ export const familyApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useGuardiansQuery, useInviteGuardianMutation, useUpdateGuardianMutation, useResendInviteMutation, useRevokeGuardianMutation, useAskConsentMutation,
+  useGuardiansQuery, useInviteGuardianMutation, useUpdateGuardianMutation, useResendInviteMutation, useRevokeGuardianMutation, useAskConsentMutation, useInviteAndAskConsentMutation,
   useOpenFamilyLinkMutation, useFamilyMeQuery, useFamilyEndMutation, useFamilyStudentsQuery, useFamilyPlanQuery, useConsentQuery, useGiveConsentMutation, useDeclineConsentMutation,
 } = familyApi;

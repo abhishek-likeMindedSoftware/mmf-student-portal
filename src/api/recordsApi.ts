@@ -4,6 +4,7 @@ import { baseApi } from './baseApi';
 export const recordsApi = baseApi.injectEndpoints({
   endpoints: b => ({
     tasks: b.query<TaskDto[], void>({ query: () => ({ url: '/portal/tasks' }), providesTags: ['Tasks'] }),
+    welcomeEmailOpened: b.mutation<TaskDto, void>({ query: () => ({ url: '/portal/tasks/welcome-email/done', method: 'POST' }), invalidatesTags: ['Tasks', 'Home', 'NavCounts'] }),
     markTaskDone: b.mutation<TaskDto, string>({ query: id => ({ url: `/portal/tasks/${id}/done`, method: 'POST' }), invalidatesTags: ['Tasks', 'Home', 'NavCounts'] }),
 
     documents: b.query<DocumentsDto, void>({ query: () => ({ url: '/portal/documents' }), providesTags: ['Documents'] }),
@@ -40,6 +41,6 @@ export const recordsApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useTasksQuery, useMarkTaskDoneMutation, useDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useLettersQuery, useGenerateLetterMutation, useThreadsQuery, useThreadQuery, useNewThreadMutation,
+  useTasksQuery, useMarkTaskDoneMutation, useWelcomeEmailOpenedMutation, useDocumentsQuery, useUploadDocumentMutation, useDeleteDocumentMutation, useLettersQuery, useGenerateLetterMutation, useThreadsQuery, useThreadQuery, useNewThreadMutation,
   usePostMessageMutation, useMarkThreadReadMutation, useNotificationsQuery, useMarkNotificationReadMutation, useMarkAllNotificationsReadMutation, useNotificationPrefsQuery, useSaveNotificationPrefsMutation,
 } = recordsApi;

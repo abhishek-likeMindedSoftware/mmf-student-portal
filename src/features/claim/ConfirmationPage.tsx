@@ -1,10 +1,11 @@
 import { DateText } from '@shared';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
-import { useClaimEmailQuery, useConfirmationQuery, useGenerateLetterMutation, useLettersQuery } from '../../api';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useClaimEmailQuery, useConfirmationQuery, useGenerateLetterMutation, useLettersQuery, useWelcomeEmailOpenedMutation } from '../../api';
 import { apiClient } from '../../api/apiClient';
-import { openDocument } from '../documents/openDocument';
+import { downloadDocument } from '../documents/openDocument';
+import { AcceptedAgreements } from './AcceptedAgreements';
 import { CollegeStrip } from './CollegeStrip';
 import { ClaimTracker, ConfirmModal, Markdown, PageHeader, QueryBoundary, SectionCard } from '../../components';
 
@@ -23,6 +24,16 @@ export function ConfirmationPage() {
   const { t } = useTranslation();
   const { claimNumber = '' } = useParams();
   const q = useConfirmationQuery(claimNumber);
+  // Arriving from the link in the confirmation email ticks "Watch for your welcome email", once.
+  const [params, setParams] = useSearchParams();
+  const [emailOpened] = useWelcomeEmailOpenedMutation();
+  const fromEmail = params.get('from') === 'email';
+  const reported = useRef(false);
+  useEffect(() => {
+    if (!fromEmail || reported.current) return;
+    reported.current = true;
+    void emailOpened().unwrap().catch(() => undefined).finally(() => setParams({}, { replace: true }));
+  }, [fromEmail, emailOpened, setParams]);
   const [showEmail, setShowEmail] = useState(false);
   const [downloadError, setDownloadError] = useState(false);
 
@@ -36,7 +47,8 @@ export function ConfirmationPage() {
       // The published "Claim receipt" template; the built-in one-page receipt when none is published.
       try {
         if (!receipt) throw new Error('No published receipt template.');
-        await openDocument(async () => (await generate({ code: receipt.code, sourceId: receipt.sourceId }).unwrap()).id, `claim-receipt-${claimNumber}.pdf`);
+        const letter = await generate({ code: receipt.code, sourceId: receipt.sourceId }).unwrap();
+        await downloadDocument(letter.id, `claim-receipt-${claimNumber}.pdf`);
         return;
       } catch { /* fall back below */ }
       const res = await apiClient.get<Blob>(`/portal/claims/${claimNumber}/receipt`, { responseType: 'blob' });
@@ -55,6 +67,7 @@ export function ConfirmationPage() {
             <div className="col-lg-7 d-grid gap-3 align-content-start">
               <SectionCard accent title={t('claim.progress', 'Claim progress')}><ClaimTracker tracker={c.tracker} /></SectionCard>
               <SectionCard title={c.nextSteps.title ?? t('claim.nextSteps', 'What happens next')}><Markdown text={c.nextSteps.bodyMarkdown} /></SectionCard>
+              <AcceptedAgreements claim={c.claim} />
             </div>
             <div className="col-lg-5">
               <SectionCard title={t('claim.details', 'Your claim')}>
