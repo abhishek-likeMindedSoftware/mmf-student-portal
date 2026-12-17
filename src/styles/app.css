@@ -733,3 +733,16 @@ img, svg, video, canvas { max-width: 100%; }
 .mmf-threads .mmf-avatar, .mmf-chat-head .mmf-avatar { border-radius: 50%; }
 .mmf-threads { max-height: 60vh; overflow-y: auto; }
 .mmf-threads a { padding: 10px 12px; }
+
+/* Toasts (shared/components/toast): top right on desktop, full width at the top on phones; above the header and tab bar. */
+.mmf-toast-viewport { position: fixed; top: calc(var(--header-h) + 12px); right: 16px; z-index: 1090; display: flex; flex-direction: column; gap: 10px; width: min(24rem, calc(100vw - 32px)); pointer-events: none; }
+.mmf-toast { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: var(--surface, #fff); color: var(--bs-body-color); border: 1px solid var(--mmf-border); border-left: 4px solid var(--mmf-toast-color); border-radius: var(--r-lg); box-shadow: var(--shadow-lift); pointer-events: auto; animation: mmf-toast-in 0.2s ease-out; }
+.mmf-toast-icon { flex-shrink: 0; margin-top: 2px; color: var(--mmf-toast-color); font-size: 1.125rem; }
+.mmf-toast-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mmf-toast-close { flex-shrink: 0; }
+.mmf-toast-success { --mmf-toast-color: var(--bs-success); }
+.mmf-toast-info { --mmf-toast-color: var(--bs-info); }
+.mmf-toast-warning { --mmf-toast-color: var(--bs-warning); }
+.mmf-toast-danger { --mmf-toast-color: var(--bs-danger); }
+@keyframes mmf-toast-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .mmf-toast { animation: none; } }

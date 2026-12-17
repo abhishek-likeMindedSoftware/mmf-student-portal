@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ClaimFormEvaluationDto, FormSectionDto, FormValue } from '@shared';
+import { useToast, type ClaimFormEvaluationDto, type FormSectionDto, type FormValue } from '@shared';
 import { useEvaluateProfileFormMutation, useProfileFormQuery, useSaveProfileFormMutation } from '../../api';
 import { errorText, SectionCard } from '../../components';
 import { ServerForm, type FormValues } from '../../components/ServerForm';
@@ -26,7 +26,7 @@ export function ProfileForm() {
   const [loaded, setLoaded] = useState(false);
   const [evaluation, setEvaluation] = useState<ClaimFormEvaluationDto | null>(null);
   const [showErrors, setShowErrors] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const toast = useToast();
 
   const sections = useMemo(() => withoutRecordFacts(form.data?.sections ?? []), [form.data]);
   useEffect(() => {
@@ -48,18 +48,17 @@ export function ProfileForm() {
   if (!form.data || sections.length === 0) return null;
 
   const submit = async () => {
-    setShowErrors(true); setSaved(false);
+    setShowErrors(true);
     const result = await save({ values }).unwrap().catch(() => null);
-    if (result) { setSaved(true); setShowErrors(false); }
+    if (result) { toast.success(t('profile.formSaved', 'Saved. Thank you.')); setShowErrors(false); }
   };
 
   return (
     <SectionCard className="mt-4" title={t('profile.moreAboutYou', 'More about you')}>
       <p className="text-secondary">{t('profile.moreHelp', 'A few more questions from DHE. Your answers help colleges support you.')}</p>
       <ServerForm sections={sections} values={values} evaluation={evaluation} showAllErrors={showErrors}
-        onChange={(key: string, value: FormValue) => { setSaved(false); setValues(v => ({ ...v, [key]: value })); }} />
+        onChange={(key: string, value: FormValue) => { setValues(v => ({ ...v, [key]: value })); }} />
       {saving.error && <div className="alert alert-danger" role="alert">{errorText(saving.error, t)}</div>}
-      {saved && <div className="alert alert-success" role="status">{t('profile.formSaved', 'Saved. Thank you.')}</div>}
       <button type="button" className="btn btn-primary" disabled={saving.isLoading} onClick={() => void submit()}>
         {saving.isLoading ? t('common.saving', 'Saving…') : t('common.save', 'Save')}
       </button>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ClaimDto, ConsentRequestDto } from '@shared';
+import { useToast, type ClaimDto } from '@shared';
 import { useAskConsentMutation } from '../../api';
 import { errorText } from '../../components';
 import { AddGuardianOffcanvas } from './AddGuardianOffcanvas';
@@ -11,15 +11,22 @@ import { AddGuardianOffcanvas } from './AddGuardianOffcanvas';
  */
 export function ConsentPanel({ claim }: { claim: ClaimDto }) {
   const { t } = useTranslation();
-  const [ask, { isLoading, error }] = useAskConsentMutation();
-  const [sent, setSent] = useState<ConsentRequestDto | null>(null);
+  const [ask, { isLoading }] = useAskConsentMutation();
+  const toast = useToast();
   const [adding, setAdding] = useState(false);
-  const [addedEmail, setAddedEmail] = useState<string | null>(null);
   const c = claim.guardianConsent;
   if (!claim.requiresGuardianConsent || c.status === 'NotNeeded') return null;
 
   const who = c.guardianName ?? t('consent.yourGuardian', 'your parent or guardian');
-  const send = async () => { if (c.guardianAccessId) setSent(await ask({ claimNumber: claim.claimNumber, guardianAccessId: c.guardianAccessId }).unwrap()); };
+  const send = async () => {
+    if (!c.guardianAccessId) return;
+    try {
+      await ask({ claimNumber: claim.claimNumber, guardianAccessId: c.guardianAccessId }).unwrap();
+      toast.success(t('consent.emailed', 'We emailed {{who}}.', { who }));
+    } catch (e) {
+      toast.error(errorText(e, t));
+    }
+  };
 
   if (c.status === 'Given') {
     return <div className="mmf-consent done" role="status"><i className="bi bi-patch-check-fill" aria-hidden="true" /><div><strong>{t('consent.panelDone', 'Your parent or guardian gave consent')}</strong><span>{who}</span></div></div>;
@@ -33,9 +40,6 @@ export function ConsentPanel({ claim }: { claim: ClaimDto }) {
         {c.status === 'NotAsked' && <p>{t('consent.panelNotAsked', 'You are under 18, so {{who}} must give consent before you can send your claim. Ask them to consent and we will email them.', { who })}</p>}
         {c.status === 'Requested' && <p>{t('consent.panelRequested', 'You asked {{who}} to give consent. When they agree, come back here and send your claim. Did they miss the email? Ask again to send a new one.', { who })}</p>}
         {c.status === 'Declined' && <p>{t('consent.panelDeclined', '{{who}} did not give consent. Talk with them, then ask again when you are ready.', { who })}</p>}
-        {error && <div className="alert alert-danger" role="alert">{errorText(error, t)}</div>}
-        {addedEmail && <div className="alert alert-success" role="status">{t('consent.addedEmailed', 'We emailed {{email}}. They will register and then see the consent page. Come back here when they agree.', { email: addedEmail })}</div>}
-        {sent && <div className="alert alert-success" role="status">{t('consent.emailed', 'We emailed {{who}}.', { who })}</div>}
         <div className="d-flex flex-wrap gap-2">
           {c.status === 'NeedGuardian' && <button type="button" className="btn btn-primary btn-sm" onClick={() => setAdding(true)}><i className="bi bi-person-plus me-2" aria-hidden="true" />{t('consent.addAsk', 'Add a parent or guardian and ask for consent')}</button>}
           {c.guardianAccessId && c.status !== 'NeedGuardian' && (
@@ -45,7 +49,7 @@ export function ConsentPanel({ claim }: { claim: ClaimDto }) {
           )}
         </div>
       </div>
-      <AddGuardianOffcanvas claimNumber={claim.claimNumber} open={adding} onClose={() => setAdding(false)} onSent={setAddedEmail} />
+      <AddGuardianOffcanvas claimNumber={claim.claimNumber} open={adding} onClose={() => setAdding(false)} onSent={(email) => toast.success(t('consent.addedEmailed', 'We emailed {{email}}. They will register and then see the consent page. Come back here when they agree.', { email }))} />
     </section>
   );
 }

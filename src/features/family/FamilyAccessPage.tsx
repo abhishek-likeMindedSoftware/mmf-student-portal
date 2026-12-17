@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DateText, EmptyState, StatusBadge, type GuardianAccessDto, Select } from '@shared';
+import { DateText, EmptyState, StatusBadge, type GuardianAccessDto, Select, useToast } from '@shared';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -69,21 +69,16 @@ export function FamilyAccessPage() {
   const { t } = useTranslation();
   const q = useGuardiansQuery();
   const [inviting, setInviting] = useState(false);
-  const [shown, setShown] = useState<GuardianAccessDto | null>(null);
+  const toast = useToast();
+  const emailed = (g: GuardianAccessDto) => toast.success(t('family.emailed', 'We emailed an invitation to {{email}}.', { email: g.inviteEmail }));
   return (
     <>
       <PageHeader title={t('nav.family', 'Family Access')} subtitle={t('family.subtitle', 'Choose who in your family can see your plan. You decide what they see.')}
         actions={<button type="button" className="btn btn-primary" onClick={() => setInviting(true)}><i className="bi bi-person-plus me-2" aria-hidden="true" />{t('family.invite', 'Invite a parent or guardian')}</button>} />
-      {shown && (
-        <div className="alert alert-success d-flex justify-content-between gap-2" role="status">
-          <span>{t('family.emailed', 'We emailed an invitation to {{email}}.', { email: shown.inviteEmail })}</span>
-          <button type="button" className="btn-close" aria-label={t('common.close', 'Close')} onClick={() => setShown(null)} />
-        </div>
-      )}
       <QueryBoundary query={q} lines={4}>
-        {list => list.length === 0 ? <EmptyState icon="people" message={t('family.none', 'No one has access yet.')} /> : <div className="row g-3">{list.map(g => <div className="col-md-6" key={g.id}><GuardianCard g={g} onLink={setShown} /></div>)}</div>}
+        {list => list.length === 0 ? <EmptyState icon="people" message={t('family.none', 'No one has access yet.')} /> : <div className="row g-3">{list.map(g => <div className="col-md-6" key={g.id}><GuardianCard g={g} onLink={emailed} /></div>)}</div>}
       </QueryBoundary>
-      <InviteOffcanvas open={inviting} onClose={() => setInviting(false)} onInvited={setShown} />
+      <InviteOffcanvas open={inviting} onClose={() => setInviting(false)} onInvited={emailed} />
     </>
   );
 }
