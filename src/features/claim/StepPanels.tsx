@@ -1,10 +1,11 @@
 import { Select } from '@shared';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ClaimDto, HousingInterest, Language } from '@shared';
 import { useProfileQuery } from '../../api';
 import { LANGUAGES } from '../../app/languages';
 import { FormField, Markdown, QueryBoundary } from '../../components';
-import { ProfileFields } from '../profile';
+import { ProfileFields, ProfileFormCards, useProfileForm } from '../profile';
 import type { ClaimDraft } from './steps';
 
 interface Props { claim: ClaimDto; draft: ClaimDraft; onChange: (patch: Partial<ClaimDraft>) => void; /** Field messages from the API (`VALIDATION_FAILED`), keyed by field name. */ fieldErrors?: Record<string, string[]> }
@@ -13,14 +14,45 @@ interface Props { claim: ClaimDto; draft: ClaimDraft; onChange: (patch: Partial<
 const fieldError = (errors: Props['fieldErrors'], field: string) =>
   Object.entries(errors ?? {}).find(([k]) => k.toLowerCase() === field.toLowerCase())?.[1]?.[0];
 
+/**
+ * Step 1: the record cards and DHE's profile question cards in one grid. The student can confirm the profile only once every
+ * required profile question is answered; until then the checkbox is off and says which card needs answers.
+ */
 export function Step1Profile({ draft, onChange }: Props) {
   const { t } = useTranslation();
   const q = useProfileQuery();
+  const form = useProfileForm();
+  const [editing, setEditing] = useState<string | null>(null);
+  const missing = form.sections.filter(s => form.needsAnswers.includes(s.key)).map(s => s.title || t('profile.moreAboutYou', 'More about you'));
+  const blocked = missing.length > 0;
+
+  // A required answer left empty (outside the popup, where the student may be typing) takes the confirmation back.
+  useEffect(() => {
+    if (blocked && editing === null && draft.profileConfirmed) onChange({ profileConfirmed: false });
+  }, [blocked, editing, draft.profileConfirmed, onChange]);
+
   return (
     <>
       <p className="text-secondary">{t('claim.s1Help', 'Check that your details are right. School record fields cannot be edited here, but you can ask for a correction.')}</p>
-      <QueryBoundary query={q} lines={5}>{p => <ProfileFields profile={p} sections={['Identity', 'School', 'Contact']} />}</QueryBoundary>
-      <div className="form-check mt-4"><input className="form-check-input" type="checkbox" id="confirm-profile" checked={draft.profileConfirmed} onChange={e => onChange({ profileConfirmed: e.target.checked })} /><label className="form-check-label fw-semibold" htmlFor="confirm-profile">{t('claim.s1Confirm', 'My profile is correct')}</label></div>
+      <QueryBoundary query={q} lines={5}>
+        {p => (
+          <ProfileFields profile={p} sections={['Identity', 'School', 'Contact']}>
+            {form.hasQuestions && <ProfileFormCards state={form} editing={editing} onEditingChange={setEditing} inline />}
+          </ProfileFields>
+        )}
+      </QueryBoundary>
+      <div className="form-check mt-4">
+        <input className="form-check-input" type="checkbox" id="confirm-profile" checked={draft.profileConfirmed} disabled={blocked || form.isLoading}
+          aria-describedby={blocked ? 'confirm-profile-hint' : undefined} onChange={e => onChange({ profileConfirmed: e.target.checked })} />
+        <label className="form-check-label fw-semibold" htmlFor="confirm-profile">{t('claim.s1Confirm', 'My profile is correct')}</label>
+      </div>
+      <div aria-live="polite">
+        {blocked && (
+          <div id="confirm-profile-hint" className="small text-danger mt-1">
+            {t('claim.s1AnswerFirst', 'Answer the required questions in "{{sections}}" first. Select Edit on that card.', { sections: missing.join('", "') })}
+          </div>
+        )}
+      </div>
     </>
   );
 }

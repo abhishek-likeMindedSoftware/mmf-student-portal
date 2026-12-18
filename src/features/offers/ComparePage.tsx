@@ -151,7 +151,7 @@ export function ComparePage() {
                     </tbody>
                   ))}
                   <tfoot>
-                    <tr><th scope="row" className="mmf-pin"><span className="visually-hidden">{t('compare.actions', 'Actions')}</span></th>{data.columns.map(o => <td key={o.slug}><ClaimButton offer={o} block /></td>)}</tr>
+                    <tr><th scope="row" className="mmf-pin"><span className="visually-hidden">{t('compare.actions', 'Actions')}</span></th>{data.columns.map(o => <td key={o.slug}><ClaimButton offer={o} block compact /></td>)}</tr>
                   </tfoot>
                 </table>
               </div>

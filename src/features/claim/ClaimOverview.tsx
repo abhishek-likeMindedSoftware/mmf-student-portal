@@ -1,7 +1,8 @@
 import { CollegeBanner, DateText, MoneyText, StatusBadge, type OfferCardDto } from '@shared';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { useOfferQuery, useOffersQuery } from '../../api';
+import { useHomeQuery, useOfferQuery, useOffersQuery } from '../../api';
+import { ContactDhe } from '../help/ContactDhe';
 import { useAuth } from '../../app/hooks';
 import { CountdownBadge, PageHeader, QueryBoundary, SectionCard } from '../../components';
 import { crestClass, initials } from '../offers/initials';
@@ -30,7 +31,7 @@ function CollegeRow({ offer }: { offer: OfferCardDto }) {
         <span className="sub">{offer.programName ?? i.city} · <StatusBadge status={offer.status} /></span>
       </div>
       <div className="cost"><span className="lbl">{t('offers.netCost', 'Estimated net cost per year')}</span><strong><MoneyText amount={offer.estimatedNetCost} /></strong></div>
-      <div className="act">{detail ? <ClaimButton offer={detail} /> : <span className="spinner-border spinner-border-sm text-secondary" aria-label={t('common.loading', 'Loading')} />}</div>
+      <div className="act">{detail ? <ClaimButton offer={detail} compact /> : <span className="spinner-border spinner-border-sm text-secondary" aria-label={t('common.loading', 'Loading')} />}</div>
     </li>
   );
 }
@@ -39,14 +40,21 @@ function CollegeRow({ offer }: { offer: OfferCardDto }) {
 export function ClaimOverview() {
   const { t } = useTranslation();
   const q = useOffersQuery({});
+  const home = useHomeQuery().data;
   const { user } = useAuth();
   const under18 = user?.student?.isUnder18;
+  // The page says once why claiming is not possible; each college row then only names the reason.
+  const blocked = !home ? null
+    : !home.claimWindowOpen ? { title: t('claim.closedTitle', 'Claiming is not open'), text: t('claim.closedText', 'The claim window is not open right now. Contact DHE if you need help with your spot.') }
+      : !home.canClaimAgain ? { title: t('claim.againTitle', 'Contact DHE to claim again'), text: t('claim.againText', 'You withdrew your claim, so DHE needs to help you claim a spot at another college.') }
+        : null;
   return (
     <>
       <PageHeader title={t('nav.claim', 'Claim My Spot')} subtitle={t('claim.overviewSub', 'Tell one college you are coming. You can change your mind before the deadline.')} />
       <QueryBoundary query={q} lines={6}>
         {data => (
           <>
+            {blocked ? <ContactDhe className="mb-4" title={blocked.title} message={blocked.text} /> : (
             <section className="mmf-hero mb-4" aria-labelledby="claim-hero">
               <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div>
@@ -61,6 +69,7 @@ export function ClaimOverview() {
                 </div>
               </div>
             </section>
+            )}
 
             <h2 className="mmf-h-section">{t('claim.howTitle', 'What you will do')}</h2>
             <ol className="mmf-claimsteps">

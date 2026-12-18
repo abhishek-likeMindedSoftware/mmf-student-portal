@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ClaimFormEvaluationDto, FormQuestionDto, FormSectionDto, FormValue } from '@shared';
+import { DateInput, type ClaimFormEvaluationDto, type FormQuestionDto, type FormSectionDto, type FormValue } from '@shared';
 
 export type FormValues = Record<string, FormValue>;
 
@@ -16,7 +16,7 @@ interface Props {
 }
 
 const NUMBER_TYPES = new Set(['Number', 'Decimal', 'Currency', 'Year']);
-const TEXT_TYPES: Record<string, string> = { ShortText: 'text', Email: 'email', Phone: 'tel', Date: 'date' };
+const TEXT_TYPES: Record<string, string> = { ShortText: 'text', Email: 'email', Phone: 'tel' };
 
 /**
  * Draws a form the server built. It has no rules of its own: which questions show, which are required and which answers are wrong all come from the
@@ -117,6 +117,10 @@ function Question({ question: q, value, required, errorCodes, readOnly, onChange
           <label className="form-check-label fw-semibold" htmlFor={id}>{label}</label>
         </div>
       );
+      break;
+    case 'Date':
+      control = <DateInput id={id} className={message ? 'is-invalid' : ''} value={text} disabled={readOnly} pickerLabel={t('common.chooseDate', 'Choose a date')}
+        onChange={v => onChange(v === '' ? null : v)} onBlur={onBlur} {...a11y} />;
       break;
     default: {
       const numeric = NUMBER_TYPES.has(q.fieldType);

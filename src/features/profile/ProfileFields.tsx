@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ProfileDto, ProfileFieldDto } from '@shared';
 import { SectionCard } from '../../components';
@@ -7,10 +7,13 @@ import { ContactOffcanvas } from './ContactOffcanvas';
 import { CorrectionOffcanvas } from './CorrectionOffcanvas';
 import { PreferencesOffcanvas } from './PreferencesOffcanvas';
 
-const SECTION_LABEL: Record<string, string> = { Identity: 'About you', School: 'Your school', Contact: 'Contact', Preferences: 'Preferences' };
+const SECTION_LABEL: Record<string, string> = { Identity: 'Profile', School: 'Your school', Contact: 'Contact', Preferences: 'Preferences' };
 
-/** Profile fields grouped by section, with the source of each value. Used by Welcome, the Profile page and claim step 1. */
-export function ProfileFields({ profile, sections }: { profile: ProfileDto; sections?: string[] }) {
+/**
+ * Profile fields grouped by section, with the source of each value. Used by Welcome, the Profile page and claim step 1.
+ * `children` are more cards (each a `col-lg-6`) placed in the same grid, after the record cards.
+ */
+export function ProfileFields({ profile, sections, children }: { profile: ProfileDto; sections?: string[]; children?: ReactNode }) {
   const { t } = useTranslation();
   const [correcting, setCorrecting] = useState<ProfileFieldDto | null>(null);
   const [editingContact, setEditingContact] = useState(false);
@@ -43,6 +46,7 @@ export function ProfileFields({ profile, sections }: { profile: ProfileDto; sect
             </SectionCard>
           </div>
         ))}
+        {children}
       </div>
       <CorrectionOffcanvas field={correcting} onClose={() => setCorrecting(null)} />
       <ContactOffcanvas profile={profile} open={editingContact} onClose={() => setEditingContact(false)} />

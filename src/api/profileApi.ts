@@ -14,8 +14,9 @@ export const profileApi = baseApi.injectEndpoints({
     evaluateProfileForm: b.mutation<ClaimFormEvaluationDto, { values: Record<string, unknown> }>({
       query: ({ values }) => ({ url: '/portal/profile/form/evaluate', method: 'POST', body: { values } }),
     }),
-    saveProfileForm: b.mutation<ClaimFormEvaluationDto, { values: Record<string, unknown> }>({
-      query: ({ values }) => ({ url: '/portal/profile/form', method: 'PUT', body: { values } }), invalidatesTags: ['ProfileForm', 'Profile', 'Activity'],
+    /** Saves the answers; with `sectionKey`, only that card's questions are checked and written. */
+    saveProfileForm: b.mutation<ClaimFormEvaluationDto, { values: Record<string, unknown>; sectionKey?: string }>({
+      query: ({ values, sectionKey }) => ({ url: '/portal/profile/form', method: 'PUT', body: { values, sectionKey } }), invalidatesTags: ['ProfileForm', 'Profile', 'Activity'],
     }),
     lookups: b.query<LookupsDto, void>({ query: () => ({ url: '/portal/lookups' }) }),
   }),

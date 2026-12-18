@@ -70,6 +70,8 @@ export interface HomeDto {
   lowestNetCost: { amount: Money; institutionShortName: string; slug: string } | null;
   nextStep: NextStep; claim: ClaimSummaryDto | null; tracker: TrackerDto | null;
   tasks: TaskDto[]; recentActivity: ClaimEventDto[]; showOnboardingReminder: boolean;
+  /** False before the window opens and after the claim deadline. */ claimWindowOpen: boolean;
+  /** False when the student withdrew and DHE does not let students claim again. */ canClaimAgain: boolean;
 }
 export interface WelcomeDto { intro: ContentBlockDto; offerCount: number; collegeCount: number; daysLeft: number; }
 
@@ -98,7 +100,8 @@ export interface OfferListDto { term: TermDto; items: OfferCardDto[]; }
 export interface OfferCostDto { tuition: Money; mandatoryFees: Money; housing: Money | null; meals: Money | null; booksAndSupplies: Money;
   transportation: Money; personal: Money; totalCost: Money; totalGrants: Money; estimatedNetCost: Money; isSampleFigure: boolean; }
 export interface AidItemDto { aidType: AidType; name: string; amount: Money; isGrant: boolean; isEstimate: boolean; }
-export type ClaimBlockReason = 'OFFER_ADDITIONAL_STEP' | 'OFFER_NOT_AVAILABLE' | 'CLAIM_WINDOW_CLOSED' | 'CLAIM_ACTIVE_EXISTS';
+export type ClaimBlockReason =
+  | 'OFFER_ADDITIONAL_STEP' | 'OFFER_NOT_AVAILABLE' | 'CLAIM_WINDOW_CLOSED' | 'CLAIM_ACTIVE_EXISTS' | 'CLAIM_AFTER_WITHDRAWAL_NOT_ALLOWED';
 export interface OfferDetailDto extends OfferCardDto {
   term: TermDto; costs: OfferCostDto; aid: AidItemDto[]; additionalStepNote: string | null;
   claimability: { canClaim: boolean; reasonCode: ClaimBlockReason | null; reasonText: string | null };
@@ -138,6 +141,18 @@ export interface ClaimDto {
   hasCollegeQuestions: boolean; collegeShortName: string;
   /** Every program chosen, in order (programCode is the first). */ programCodes: string[];
   /** The college lets a student choose more than one program. */ allowMultiplePrograms: boolean;
+  /** What the student can do with a submitted claim now; null for a draft or a withdrawn claim. */
+  changeOptions: ClaimChangeOptionsDto | null;
+}
+/** Set by DHE in Program Settings and the term's change deadline. The withdraw and change calls check the same rules. */
+export interface ClaimChangeOptionsDto {
+  canWithdraw: boolean;
+  canChangeSelection: boolean;
+  /** Whether a student who withdraws can claim another offer afterwards. */
+  canClaimAgain: boolean;
+  changeDeadlineAt: IsoDateTime;
+  /** Why neither action is open. */
+  unavailableReason: 'CLAIM_CHANGE_DEADLINE_PASSED' | 'CLAIM_CHANGE_NOT_ALLOWED' | null;
 }
 export interface SaveStep1Request { profileConfirmed: boolean; }
 export interface SaveStep2Request { programCode: string | null; undecided: boolean; /** Every program chosen, when the college allows more than one. */ programCodes?: string[]; }

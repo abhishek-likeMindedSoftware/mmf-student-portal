@@ -10,7 +10,16 @@ export function NextStepBanner({ home }: { home: HomeDto }) {
   const action = (to: string, label: string) => <Link to={to} className="btn btn-primary">{label} <i className="bi bi-arrow-right ms-1" aria-hidden="true" /></Link>;
 
   const toneOf = home.nextStep === 'WaitingForConsent' ? 'tone-amber' : '';
+  const contactDhe = action('/portal/help', t('home.contactDheCta', 'Contact DHE'));
+  // Nothing left to claim in the portal: the claim window is not open, or the student withdrew and DHE has to help them claim again.
+  const noClaimStep = home.nextStep === 'ReviewOffers' || home.nextStep === 'Withdrawn';
   const content = (() => {
+    if (noClaimStep && !home.claimWindowOpen) {
+      return { eyebrow: t('home.status', 'Claim status'), title: t('home.closed', 'Claiming is not open'), text: t('home.closedText', 'The claim window is not open right now. Contact DHE if you need help with your spot.'), cta: contactDhe };
+    }
+    if (home.nextStep === 'Withdrawn' && !home.canClaimAgain) {
+      return { eyebrow: t('home.status', 'Claim status'), title: t('home.withdrawn', 'You withdrew your claim'), text: t('home.withdrawnDheText', 'To claim a spot at another college, contact DHE. They can help you choose.'), cta: contactDhe };
+    }
     switch (home.nextStep) {
       case 'FinishWelcome': return { eyebrow: t('home.step', 'Your next step'), title: t('home.finishWelcome', 'Finish setting up'), text: t('home.finishWelcomeText', 'It takes a minute and helps us sort your offers.'), cta: action('/portal/welcome', t('home.finishWelcomeCta', 'Continue setup')) };
       case 'ReviewOffers': return { eyebrow: t('home.step', 'Your next step'), title: t('home.reviewOffers', 'Review your {{count}} offers', { count: home.offerCount }), text: t('home.reviewOffersText', 'Compare costs, then claim the spot you want before the deadline.'), cta: action('/portal/offers', t('home.reviewOffersCta', 'See my offers')) };
