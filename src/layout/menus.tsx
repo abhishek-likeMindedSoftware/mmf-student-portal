@@ -14,7 +14,8 @@ export function LanguageList({ close }: { close: () => void }) {
   const choose = (l: Language) => {
     setLanguage(l); close();
     // When signed in as a student, the choice is saved to the profile too (plan 6).
-    if (user?.student?.studentId && !user.isPreview) void updateContact({ preferredLanguage: l });
+    // Not for staff previewing or impersonating: their language is not the student's choice.
+    if (user?.student?.studentId && !user.isPreview && !user.impersonation) void updateContact({ preferredLanguage: l });
   };
   return (
     <ul className="list-unstyled mb-0">

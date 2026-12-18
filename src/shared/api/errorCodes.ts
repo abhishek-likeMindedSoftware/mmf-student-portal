@@ -37,6 +37,7 @@ export const ERROR_MESSAGES = {
   NOTIFY_DEADLINE_INAPP_LOCKED: 'Deadline reminders in the portal cannot be turned off.',
   NOTIFY_SMS_NEEDS_MOBILE: 'Add a mobile number and turn on text messages first.',
   PREVIEW_READ_ONLY: 'This is a read-only preview.',
+  IMPERSONATION_NOT_ALLOWED: 'Only the student can do this. It is turned off while staff are signed in as the student.',
   VALIDATION_FAILED: 'Check the highlighted fields.',
   NOT_FOUND: 'We could not find that page.',
   FORBIDDEN: 'You do not have access to this page.',

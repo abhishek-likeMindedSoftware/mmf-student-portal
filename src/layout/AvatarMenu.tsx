@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useDemoLoginMutation, useDemoPersonasQuery, useLogoutMutation } from '../api';
-import { landingPathFor, useAuth } from '../app/hooks';
+import { landingPathFor, useAuth, useEndImpersonation } from '../app/hooks';
 import { Menu } from '../components/Menu';
 import { env } from '../config/env';
 
@@ -10,10 +10,11 @@ const DEMO = env.demo;
 export function AvatarMenu() {
   const { t } = useTranslation();
   const nav = useNavigate();
-  const { user, isPreview, endSession } = useAuth();
+  const { user, isPreview, isImpersonating, endSession } = useAuth();
+  const { end: endImpersonation } = useEndImpersonation();
   const [logout] = useLogoutMutation();
   const [demoLogin] = useDemoLoginMutation();
-  const personas = useDemoPersonasQuery(undefined, { skip: !DEMO || isPreview });
+  const personas = useDemoPersonasQuery(undefined, { skip: !DEMO || isPreview || isImpersonating });
 
   const signOut = async () => { await logout(); endSession(); nav('/login'); };
   const switchTo = async (key: string, close: () => void) => {
@@ -24,7 +25,7 @@ export function AvatarMenu() {
   };
   if (!user) return null;
   const initials = user.displayName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join('');
-  const roleLabel = isPreview ? t('preview.role', 'Staff preview') : user.roles.includes('Guardian') && !user.roles.includes('Student') ? t('role.guardian', 'Parent or guardian') : t('role.student', 'Student');
+  const roleLabel = isPreview ? t('preview.role', 'Staff preview') : isImpersonating ? t('impersonation.role', 'Staff signed in as student') : user.roles.includes('Guardian') && !user.roles.includes('Student') ? t('role.guardian', 'Parent or guardian') : t('role.student', 'Student');
   return (
     <Menu label={t('nav.account', 'Account menu')} buttonClass="mmf-userbtn"
       trigger={<><span className="mmf-avatar" aria-hidden="true">{initials}</span><span className="mmf-usermeta d-none d-lg-flex"><strong>{user.displayName}</strong><span>{roleLabel}</span></span><i className="bi bi-chevron-down small d-none d-lg-inline" aria-hidden="true" /></>}>
@@ -40,9 +41,11 @@ export function AvatarMenu() {
             <>
               <div className="list">
                 {user.roles.includes('Student') && <button type="button" onClick={() => { close(); nav('/portal/profile'); }}><i className="bi bi-person-circle" aria-hidden="true" />{t('nav.profile', 'My Profile')}</button>}
-                <button type="button" onClick={() => { close(); void signOut(); }}><i className="bi bi-box-arrow-right" aria-hidden="true" />{t('nav.signOut', 'Sign out')}</button>
+                {isImpersonating
+                  ? <button type="button" onClick={() => { close(); void endImpersonation(); }}><i className="bi bi-x-circle" aria-hidden="true" />{t('impersonation.end', 'End session')}</button>
+                  : <button type="button" onClick={() => { close(); void signOut(); }}><i className="bi bi-box-arrow-right" aria-hidden="true" />{t('nav.signOut', 'Sign out')}</button>}
               </div>
-              {DEMO && personas.data && (
+              {DEMO && !isImpersonating && personas.data && (
                 <div className="demo">
                   <div className="ttl"><i className="bi bi-collection-play" aria-hidden="true" />{t('demo.view', 'Demo scenarios')}</div>
                   <div className="scroll">

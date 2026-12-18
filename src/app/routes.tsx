@@ -8,6 +8,7 @@ import { HelpPage } from '../features/help';
 import { MessagesPage } from '../features/messages';
 import { NotificationsPage } from '../features/notifications';
 import { PreviewEntryPage } from '../features/preview';
+import { ImpersonationEntryPage } from '../features/impersonation';
 import { HomePage } from '../features/home';
 import { LandingPage } from '../features/landing';
 import { FindRecordPage, LockedPage, RecordLinkedPage, VerifyIdentityPage } from '../features/linking';
@@ -91,5 +92,6 @@ export const router = createBrowserRouter([
     ],
   },
   { path: '/preview', element: <PreviewEntryPage />, errorElement: <RouteError /> },
+  { path: '/impersonate', element: <ImpersonationEntryPage />, errorElement: <RouteError /> },
   { path: '*', element: <NotFoundPage /> },
 ]);

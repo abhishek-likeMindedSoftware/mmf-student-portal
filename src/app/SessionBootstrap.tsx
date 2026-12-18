@@ -13,8 +13,8 @@ export function SessionBootstrap({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    // A staff preview link carries its own token and never refreshes.
-    if (window.location.pathname === '/preview') { dispatch(signedOut()); return; }
+    // A staff preview link carries its own token and never refreshes; an impersonation link starts its own session.
+    if (window.location.pathname === '/preview' || window.location.pathname === '/impersonate') { dispatch(signedOut()); return; }
     axios.post<ApiResponse<LoginResponse>>(`${env.apiBaseUrl}/auth/refresh`, null, { withCredentials: true })
       .then(r => { if (cancelled) return; const data = r.data.data!; tokenStore.set(data.accessToken); dispatch(signedIn(data.user)); })
       .catch(() => { if (!cancelled) dispatch(signedOut()); });

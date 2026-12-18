@@ -2,6 +2,7 @@ import L from 'leaflet';
 import { useEffect, useMemo } from 'react';
 import { MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import type { InstitutionMapItemDto } from '@shared';
+import { env } from '../../config/env';
 
 const icon = (offer: boolean, selected: boolean) => L.divIcon({
   className: '',
@@ -28,7 +29,7 @@ export function MassMap({ items, selected, onSelect, onClear, height = 420, zoom
   const center = useMemo<[number, number]>(() => (items.length === 1 ? [items[0].latitude, items[0].longitude] : [42.2, -71.9]), [items]);
   return (
     <MapContainer center={center} zoom={items.length === 1 ? 11 : zoom} style={{ height, width: '100%' }} className="rounded border" scrollWheelZoom={false} aria-label="Map of Massachusetts colleges">
-      <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+      <TileLayer attribution={env.mapAttribution} url={env.mapTileUrl} />
       <Behaviour items={items} selected={selected} onClear={onClear} />
       {items.map(i => (
         <Marker key={i.slug} position={[i.latitude, i.longitude]} icon={icon(i.hasOffer, selected === i.slug)} eventHandlers={{ click: () => onSelect(i.slug) }} keyboard={false}>

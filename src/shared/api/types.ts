@@ -38,7 +38,10 @@ export interface MeDto {
               onboardingCompleted: boolean; onboardingSkipped: boolean; preferredLanguage: Language };
   guardian?: { guardianId: string; students: { studentId: string; displayName: string }[] };
   isPreview: boolean;
+  /** Set while DHE staff are signed in as the student ("Impersonate"): who, and when the session ends. */
+  impersonation?: MeImpersonationDto | null;
 }
+export interface MeImpersonationDto { staffName: string; endsAt: IsoDateTime; }
 export interface DemoPersonaDto { key: string; displayName: string; description: string; role: 'Student' | 'Guardian'; }
 
 // ---------- public and content ----------
@@ -133,9 +136,11 @@ export interface ClaimDto {
     /** The guardian the student can ask (or asked) for this claim. */ guardianAccessId: string | null; requestedAt: IsoDateTime | null };
   /** True when the college's own claim questions have something to show: the wizard then has a "Questions from {college}" step. */
   hasCollegeQuestions: boolean; collegeShortName: string;
+  /** Every program chosen, in order (programCode is the first). */ programCodes: string[];
+  /** The college lets a student choose more than one program. */ allowMultiplePrograms: boolean;
 }
 export interface SaveStep1Request { profileConfirmed: boolean; }
-export interface SaveStep2Request { programCode: string | null; undecided: boolean; }
+export interface SaveStep2Request { programCode: string | null; undecided: boolean; /** Every program chosen, when the college allows more than one. */ programCodes?: string[]; }
 export interface SaveStep3Request { housingInterest: HousingInterest; accommodationFlag?: boolean; llcInterest?: boolean; }
 export interface SaveStep4Request { email: string; mobilePhone: string | null; smsOptIn: boolean; communicationLanguage: Language; }
 export interface SaveStep5Request { acceptedAcknowledgmentCodes: string[]; grantedConsentCodes: string[]; typedName: string; }

@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useClaimFormQuery, useCurrentClaimQuery, useReviewQuery, useSubmitClaimMutation } from '../../api';
 import { EmptyState, LoadingPlaceholder } from '@shared';
-import { errorText, PageHeader, QueryBoundary, SectionCard } from '../../components';
+import { BusyOverlay, errorText, PageHeader, QueryBoundary, SectionCard } from '../../components';
+import { useAuth } from '../../app/hooks';
 import { ConsentPanel } from './ConsentPanel';
 import type { ClaimStepKey, FormSectionDto } from '@shared';
-import { STEP_TITLES, titleIndex } from './steps';
+import { programNames, STEP_TITLES, titleIndex } from './steps';
 
 const flatten = (s: FormSectionDto): FormSectionDto[] => [s, ...s.subSections.flatMap(flatten)];
 
@@ -22,11 +23,12 @@ function CollegeAnswers({ claimNumber }: { claimNumber: string }) {
 
 function Answers({ stepKey, claim }: { stepKey: ClaimStepKey; claim: import('@shared').ClaimDto }) {
   const { t } = useTranslation();
-  const program = claim.programUndecided ? t('claim.undecided', 'I am not sure yet') : claim.programs.find(p => p.code === claim.programCode)?.name ?? '—';
+  const names = programNames(claim);
+  const program = claim.programUndecided ? t('claim.undecided', 'I am not sure yet') : names.length ? names.join(', ') : '—';
   if (stepKey === 'college') return <CollegeAnswers claimNumber={claim.claimNumber} />;
   const rows: Record<string, [string, string][]> = {
     profile: [[t('claim.s1Confirm', 'My profile is correct'), claim.profileConfirmed ? t('common.yes', 'Yes') : t('common.no', 'No')]],
-    program: [[t('claim.program', 'Program'), program]],
+    program: [[names.length > 1 ? t('claim.programs', 'Programs') : t('claim.program', 'Program'), program]],
     housing: [[t('claim.term', 'Start term'), claim.term.name], [t('prefs.housing', 'Housing'), claim.housingInterest ? t(`housing.${claim.housingInterest}`, claim.housingInterest) : '—'], ...(claim.housingInterest === 'OnCampus' ? [[t('claim.accommodation', 'I may need a housing accommodation'), claim.accommodationFlag ? t('common.yes', 'Yes') : t('common.no', 'No')], [t('claim.llc', 'Send me information about living-learning communities'), claim.llcInterest ? t('common.yes', 'Yes') : t('common.no', 'No')]] as [string, string][] : [])],
     contact: [[t('auth.email', 'Email address'), claim.contact.email ?? '—'], [t('profile.mobile', 'Mobile phone'), claim.contact.mobilePhone ?? '—'], [t('claim.smsOpt', 'The college may text me'), claim.contact.smsOptIn ? t('common.yes', 'Yes') : t('common.no', 'No')]],
     agreements: [[t('claim.acks', 'Please read and agree'), `${[...claim.acknowledgments, ...claim.consents].filter(i => i.accepted).length} / ${claim.acknowledgments.length + claim.consents.length}`], [t('claim.typedName', 'Type your full legal name'), claim.typedName ?? '—']],
@@ -42,6 +44,7 @@ export function ReviewPage() {
   const claimNumber = draft.data?.claimNumber ?? '';
   const review = useReviewQuery(claimNumber, { skip: !claimNumber });
   const [submit, { isLoading, error }] = useSubmitClaimMutation();
+  const { isImpersonating } = useAuth();
 
   if (draft.isLoading) return <LoadingPlaceholder lines={5} />;
   if (!draft.data) return <EmptyState icon="flag" message={t('claim.none', 'Pick an offer first, then choose Claim my spot.')} action={<Link to="/portal/offers" className="btn btn-primary">{t('nav.offers', 'My Offers')}</Link>} />;
@@ -68,10 +71,13 @@ export function ReviewPage() {
               </div>
             )}
             {error && <div className="alert alert-danger" role="alert">{errorText(error, t)}</div>}
-            <button type="button" className="btn btn-primary btn-lg" disabled={r.blockers.length > 0 || isLoading}
-              onClick={async () => { const c = await submit(claimNumber).unwrap(); nav(`/portal/claim/${c.claimNumber}/confirmation`, { replace: true }); }}>
-              {t('claim.submit', 'Submit my claim')}
+            <button type="button" className="btn btn-primary btn-lg" disabled={r.blockers.length > 0 || isLoading || isImpersonating}
+              aria-describedby={isImpersonating ? 'claim-student-only' : undefined}
+              onClick={async () => { const c = await submit(claimNumber).unwrap().catch(() => null); if (c) nav(`/portal/claim/${c.claimNumber}/confirmation`, { replace: true }); }}>
+              {isLoading && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}{t('claim.submit', 'Submit my claim')}
             </button>
+            <BusyOverlay show={isLoading} message={t('claim.submitting', 'Sending your claim. Please wait.')} />
+            {isImpersonating && <p id="claim-student-only" className="small text-secondary mt-2 mb-0">{t('impersonation.studentOnly', 'Only the student can submit, withdraw or change a claim.')}</p>}
           </>
         )}
       </QueryBoundary>

@@ -4,7 +4,8 @@ import type { FormValues } from '../../components/ServerForm';
 /** The wizard's working copy of a claim. Each step saves its own slice to the API. */
 export interface ClaimDraft {
   profileConfirmed: boolean;
-  programCode: string | null; undecided: boolean;
+  /** The programs chosen, in the order the college lists them: one, or more when the college allows it. */
+  programCodes: string[]; undecided: boolean;
   housingInterest: HousingInterest | null; accommodationFlag: boolean; llcInterest: boolean;
   typedName: string;
   email: string; mobilePhone: string; smsOptIn: boolean; communicationLanguage: Language;
@@ -25,11 +26,15 @@ export const titleIndex = (key: ClaimStepKey): number => (key === 'college' ? 0 
 export const STEP_TITLES = ['Confirm your profile', 'Choose your program', 'Start term and housing', 'Contact and communication', 'Acknowledgments and consent', 'Review and submit'];
 
 export const draftFrom = (c: ClaimDto): ClaimDraft => ({
-  profileConfirmed: c.profileConfirmed, programCode: c.programCode, undecided: c.programUndecided, housingInterest: c.housingInterest, accommodationFlag: c.accommodationFlag, llcInterest: c.llcInterest, typedName: c.typedName ?? '',
+  profileConfirmed: c.profileConfirmed, programCodes: c.programCodes, undecided: c.programUndecided, housingInterest: c.housingInterest, accommodationFlag: c.accommodationFlag, llcInterest: c.llcInterest, typedName: c.typedName ?? '',
   email: c.contact.email ?? '', mobilePhone: c.contact.mobilePhone ?? '', smsOptIn: c.contact.smsOptIn, communicationLanguage: c.contact.communicationLanguage ?? 'en',
   acknowledgments: c.acknowledgments.filter(a => a.accepted).map(a => a.code), consents: c.consents.filter(a => a.accepted).map(a => a.code),
   college: {}, collegeValid: false, collegeLoaded: false,
 });
+
+/** The chosen programs' names, in order; empty when the student is not sure yet. */
+export const programNames = (c: ClaimDto): string[] =>
+  c.programUndecided ? [] : c.programCodes.map(code => c.programs.find(p => p.code === code)?.name ?? code);
 
 const digits = (s: string) => s.replace(/\D/g, '');
 
@@ -37,7 +42,7 @@ const digits = (s: string) => s.replace(/\D/g, '');
 export function stepIsValid(key: ClaimStepKey, d: ClaimDraft, c: ClaimDto): boolean {
   switch (key) {
     case 'profile': return d.profileConfirmed;
-    case 'program': return d.undecided || !!d.programCode;
+    case 'program': return d.undecided || (d.programCodes.length > 0 && (c.allowMultiplePrograms || d.programCodes.length === 1));
     case 'housing': return !!d.housingInterest;
     case 'contact': return /^\S+@\S+\.\S+$/.test(d.email) && (!d.smsOptIn || digits(d.mobilePhone).length >= 10);
     case 'college': return d.collegeValid;
@@ -50,7 +55,7 @@ export function stepIsValid(key: ClaimStepKey, d: ClaimDraft, c: ClaimDto): bool
 export function bodyFor(key: ClaimStepKey, d: ClaimDraft): { step: 1 | 2 | 3 | 4 | 5; body: object } | null {
   switch (key) {
     case 'profile': return { step: 1, body: { profileConfirmed: d.profileConfirmed } };
-    case 'program': return { step: 2, body: { programCode: d.undecided ? null : d.programCode, undecided: d.undecided } };
+    case 'program': return { step: 2, body: d.undecided ? { programCode: null, programCodes: [], undecided: true } : { programCode: d.programCodes[0] ?? null, programCodes: d.programCodes, undecided: false } };
     case 'housing': return d.housingInterest ? { step: 3, body: { housingInterest: d.housingInterest, accommodationFlag: d.accommodationFlag, llcInterest: d.llcInterest } } : null;
     case 'contact': return { step: 4, body: { email: d.email, mobilePhone: d.mobilePhone || null, smsOptIn: d.smsOptIn, communicationLanguage: d.communicationLanguage } };
     case 'agreements': return { step: 5, body: { acceptedAcknowledgmentCodes: d.acknowledgments, grantedConsentCodes: d.consents, typedName: d.typedName } };

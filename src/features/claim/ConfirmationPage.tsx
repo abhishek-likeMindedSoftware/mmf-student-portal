@@ -7,6 +7,7 @@ import { apiClient } from '../../api/apiClient';
 import { downloadDocument } from '../documents/openDocument';
 import { AcceptedAgreements } from './AcceptedAgreements';
 import { CollegeStrip } from './CollegeStrip';
+import { programNames } from './steps';
 import { ClaimTracker, ConfirmModal, Markdown, PageHeader, QueryBoundary, SectionCard } from '../../components';
 
 function EmailModal({ claimNumber, open, onClose }: { claimNumber: string; open: boolean; onClose: () => void }) {
@@ -72,7 +73,7 @@ export function ConfirmationPage() {
             <div className="col-lg-5">
               <SectionCard title={t('claim.details', 'Your claim')}>
                 <dl className="mb-3">
-                  <dt className="small text-secondary fw-normal">{t('claim.program', 'Program')}</dt><dd>{c.claim.programUndecided ? t('claim.undecided', 'I am not sure yet') : c.claim.programs.find(p => p.code === c.claim.programCode)?.name ?? c.claim.offer.programName ?? '—'}</dd>
+                  <dt className="small text-secondary fw-normal">{programNames(c.claim).length > 1 ? t('claim.programs', 'Programs') : t('claim.program', 'Program')}</dt><dd>{c.claim.programUndecided ? t('claim.undecided', 'I am not sure yet') : programNames(c.claim).join(', ') || c.claim.offer.programName || '—'}</dd>
                   <dt className="small text-secondary fw-normal">{t('claim.term', 'Start term')}</dt><dd>{c.claim.term.name}</dd>
                   <dt className="small text-secondary fw-normal">{t('claim.submittedAt', 'Submitted')}</dt><dd><DateText value={c.claim.submittedAt} /></dd>
                 </dl>

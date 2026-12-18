@@ -27,21 +27,34 @@ export function Step1Profile({ draft, onChange }: Props) {
 
 export function Step2Program({ claim, draft, onChange }: Props) {
   const { t } = useTranslation();
+  const many = claim.allowMultiplePrograms;
+  const chosen = (code: string) => !draft.undecided && draft.programCodes.includes(code);
+  // Kept in the order the college lists its programs, so the first choice is stable.
+  const toggle = (code: string) => {
+    const next = chosen(code) ? draft.programCodes.filter(c => c !== code) : [...draft.programCodes, code];
+    onChange({ programCodes: claim.programs.map(p => p.code).filter(c => next.includes(c)), undecided: false });
+  };
   return (
-    <fieldset>
-      <legend className="fs-6 fw-semibold">{t('claim.s2Legend', 'Which program do you want to start in?')}</legend>
+    <fieldset aria-describedby={many ? 'prog-many-help' : undefined}>
+      <legend className="fs-6 fw-semibold">{many ? t('claim.s2LegendMany', 'Which programs are you interested in?') : t('claim.s2Legend', 'Which program do you want to start in?')}</legend>
+      {many && <p id="prog-many-help" className="small text-secondary">{t('claim.s2ManyHelp', '{{college}} lets you choose more than one program. Choose every program you want the college to consider.', { college: claim.collegeShortName })}</p>}
       <div className="d-grid gap-2">
         {claim.programs.map(p => (
-          <label key={p.code} htmlFor={`prog-${p.code}`} className={`card card-body flex-row gap-3 align-items-center ${!draft.undecided && draft.programCode === p.code ? 'border-primary border-2' : ''}`}>
-            <input id={`prog-${p.code}`} className="form-check-input mt-0" type="radio" name="program" checked={!draft.undecided && draft.programCode === p.code} onChange={() => onChange({ programCode: p.code, undecided: false })} />
+          <label key={p.code} htmlFor={`prog-${p.code}`} className={`card card-body flex-row gap-3 align-items-center ${chosen(p.code) ? 'border-primary border-2' : ''}`}>
+            <input id={`prog-${p.code}`} className="form-check-input mt-0" type={many ? 'checkbox' : 'radio'} name="program" checked={chosen(p.code)}
+              onChange={() => (many ? toggle(p.code) : onChange({ programCodes: [p.code], undecided: false }))} />
             <span><span className="fw-semibold d-block">{p.name}</span><span className="small text-secondary">{p.credential} · {p.interestArea}</span></span>
           </label>
         ))}
         <label htmlFor="prog-undecided" className={`card card-body flex-row gap-3 align-items-center ${draft.undecided ? 'border-primary border-2' : ''}`}>
-          <input id="prog-undecided" className="form-check-input mt-0" type="radio" name="program" checked={draft.undecided} onChange={() => onChange({ undecided: true, programCode: null })} />
+          <input id="prog-undecided" className="form-check-input mt-0" type={many ? 'checkbox' : 'radio'} name="program" checked={draft.undecided}
+            onChange={() => onChange(draft.undecided && many ? { undecided: false } : { undecided: true, programCodes: [] })} />
           <span><span className="fw-semibold d-block">{t('claim.undecided', 'I am not sure yet')}</span><span className="small text-secondary">{t('claim.undecidedHelp', 'You can choose with an advisor later.')}</span></span>
         </label>
       </div>
+      {!many && draft.programCodes.length > 1 && (
+        <div className="alert alert-warning mt-3 mb-0" role="alert">{t('claim.oneProgramOnly', '{{college}} now accepts one program. Choose one.', { college: claim.collegeShortName })}</div>
+      )}
     </fieldset>
   );
 }

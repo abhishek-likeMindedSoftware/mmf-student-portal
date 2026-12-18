@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast, type ClaimFormEvaluationDto, type FormSectionDto, type FormValue } from '@shared';
 import { useEvaluateProfileFormMutation, useProfileFormQuery, useSaveProfileFormMutation } from '../../api';
-import { errorText, SectionCard } from '../../components';
+import { BusyOverlay, errorText, SectionCard } from '../../components';
 import { ServerForm, type FormValues } from '../../components/ServerForm';
 import { storedValues } from '../claim/storedValues';
 
@@ -60,8 +60,9 @@ export function ProfileForm() {
         onChange={(key: string, value: FormValue) => { setValues(v => ({ ...v, [key]: value })); }} />
       {saving.error && <div className="alert alert-danger" role="alert">{errorText(saving.error, t)}</div>}
       <button type="button" className="btn btn-primary" disabled={saving.isLoading} onClick={() => void submit()}>
-        {saving.isLoading ? t('common.saving', 'Saving…') : t('common.save', 'Save')}
+        {saving.isLoading && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}{saving.isLoading ? t('common.saving', 'Saving...') : t('common.save', 'Save')}
       </button>
+      <BusyOverlay show={saving.isLoading} message={t('profile.formSaving', 'Saving your answers. Please wait.')} />
     </SectionCard>
   );
 }

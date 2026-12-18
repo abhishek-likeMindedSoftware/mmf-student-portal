@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useActivityQuery, useChangeSelectionMutation, useCurrentClaimQuery, useLookupsQuery, useOffersQuery, useWithdrawClaimMutation } from '../../api';
 import { ClaimTracker, ConfirmModal, errorText, PageHeader, QueryBoundary, SectionCard } from '../../components';
+import { useAuth } from '../../app/hooks';
 import { ActivityList } from './ActivityList';
 
 const FILTERS = [{ key: '', label: 'All' }, { key: 'Claims', label: 'Claims' }, { key: 'Offers', label: 'Offers' }, { key: 'Profile', label: 'Profile' }];
@@ -16,6 +17,7 @@ function ClaimActions({ claimNumber, currentSlug }: { claimNumber: string; curre
   const [reason, setReason] = useState(''); const [newSlug, setNewSlug] = useState('');
   const [withdraw, w] = useWithdrawClaimMutation();
   const [change, c] = useChangeSelectionMutation();
+  const { isImpersonating } = useAuth();
   const close = () => { setMode(null); setReason(''); setNewSlug(''); };
   const busy = w.isLoading || c.isLoading;
   const error = w.error ?? c.error;
@@ -26,9 +28,12 @@ function ClaimActions({ claimNumber, currentSlug }: { claimNumber: string; curre
   return (
     <>
       <div className="d-flex flex-wrap gap-2">
-        <button type="button" className="btn btn-outline-primary" onClick={() => setMode('change')}>{t('activity.change', 'Change my selection')}</button>
-        <button type="button" className="btn btn-outline-danger" onClick={() => setMode('withdraw')}>{t('activity.withdraw', 'Withdraw my claim')}</button>
+        <button type="button" className="btn btn-outline-primary" disabled={isImpersonating} aria-describedby={isImpersonating ? 'claim-actions-student-only' : undefined}
+          onClick={() => setMode('change')}>{t('activity.change', 'Change my selection')}</button>
+        <button type="button" className="btn btn-outline-danger" disabled={isImpersonating} aria-describedby={isImpersonating ? 'claim-actions-student-only' : undefined}
+          onClick={() => setMode('withdraw')}>{t('activity.withdraw', 'Withdraw my claim')}</button>
       </div>
+      {isImpersonating && <p id="claim-actions-student-only" className="small text-secondary mt-2 mb-0">{t('impersonation.studentOnly', 'Only the student can submit, withdraw or change a claim.')}</p>}
       <ConfirmModal open={mode !== null} danger={mode === 'withdraw'} busy={busy} confirmDisabled={!reason || (mode === 'change' && !newSlug)} onCancel={close} onConfirm={() => void confirm()}
         title={mode === 'withdraw' ? t('activity.withdrawTitle', 'Withdraw your claim?') : t('activity.changeTitle', 'Change your selection?')}
         confirmLabel={mode === 'withdraw' ? t('activity.withdraw', 'Withdraw my claim') : t('activity.changeConfirm', 'Change selection')}>

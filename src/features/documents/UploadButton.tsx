@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUploadDocumentMutation } from '../../api';
-import { errorText } from '../../components';
+import { BusyOverlay, errorText } from '../../components';
 
 interface Rules { maxMegabytes: number; allowedTypes: string[] }
 
@@ -28,6 +28,7 @@ export function UploadButton({ rules, requestId, label }: { rules: Rules; reques
       <button type="button" className="btn btn-primary btn-sm" disabled={isLoading} onClick={() => input.current?.click()}>
         {isLoading ? <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" /> : <i className="bi bi-upload me-2" aria-hidden="true" />}{label}
       </button>
+      <BusyOverlay show={isLoading} message={t('docs.uploading', 'Uploading your file. Please wait.')} />
       {(localError || error) && <div className="text-danger small mt-1" role="alert">{localError || errorText(error, t)}</div>}
     </div>
   );

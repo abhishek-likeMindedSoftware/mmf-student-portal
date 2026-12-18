@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../app/hooks';
-import { PreviewBanner } from '../components';
+import { ImpersonationBanner, PreviewBanner } from '../components';
 import { AssistantWidget } from '../features/assistant/AssistantWidget';
 import { BottomTabBar } from './BottomTabBar';
 import { NavMenu } from './NavMenu';
@@ -14,7 +14,7 @@ import { TopBar } from './TopBar';
 export function PortalLayout() {
   const { t } = useTranslation();
   const [navOpen, setNavOpen] = useState(true);
-  const { isPreview } = useAuth();
+  const { isPreview, isImpersonating } = useAuth();
   const main = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   // On every route change, move focus to the page so keyboard and screen reader users start at the top.
@@ -25,6 +25,7 @@ export function PortalLayout() {
       <SkipLink />
       <OfficialBanner t={t} />
       {isPreview && <PreviewBanner />}
+      {isImpersonating && <ImpersonationBanner />}
       <TopBar student navOpen={navOpen} onToggleNav={() => setNavOpen(o => !o)} />
       <div className="mmf-body">
         <NavMenu open={navOpen} />
